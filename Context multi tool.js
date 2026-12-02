@@ -5,6 +5,8 @@
 // @description  Automatically handles various compliance reviews (Identity Mismatches, Proof of Residence, Biometrics) by reading DOM state and triggering framework-specific model updates.
 // @author       Sanitized Portfolio Version
 // @match        *://internal-crm.company.local/*
+// @match        *://localhost:8080/*
+// @match        *://127.0.0.1:8080/*
 // @grant        none
 // @run-at       document-idle
 // ==/UserScript==

@@ -5,6 +5,8 @@
 // @description  Automates adding Native Speaker translations via keyboard shortcuts for specific language queues.
 // @author       Sanitized Portfolio Version
 // @match        *://internal-portal.company.local/*
+// @match        *://localhost:8080/*
+// @match        *://127.0.0.1:8080/*
 // @grant        none
 // ==/UserScript==
 

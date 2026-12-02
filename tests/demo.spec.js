@@ -1,0 +1,131 @@
+const { test, expect } = require('@playwright/test');
+
+const LOW_HIT =
+  'Screening hit review. Customer Test Personsson (900123). Match confidence LOW. ' +
+  'Suspected Region: REGION C. ID place of birth listed as REGION C. ' +
+  'Please request updated documents from the customer.';
+
+const RAW_NOTE =
+  'Which touch is this review: <1st>\n' +
+  'Issues found: Customer has Low Sanctions indication\n' +
+  'Indication \u2013 <ID Place of birth>\n' +
+  'Suspected Region \u2013 REGION C\n' +
+  'Documents required \u2013 <Test Personsson> must have approved ID + POR outside of restricted jurisdiction.';
+
+async function bootPortal(page, url) {
+  await page.goto(url);
+  await page.waitForSelector('#portalApp .card', { timeout: 45000 });
+}
+
+test('Sanctions UI extracts within the context window and compiles a template', async ({ page }) => {
+  await page.goto('/demo/crm/index.html?scripts=sanctionsui#/case/900126');
+  await page.waitForSelector('#sanctions-ui-container');
+  await page.keyboard.press('Alt+g');
+  await page.fill('#input-string', LOW_HIT);
+  await expect(page.locator('#region')).toHaveValue('REGION C');
+  await expect(page.locator('#indication')).toHaveValue('ID Place of birth');
+  await page.click('#generate-btn');
+  await expect(page.locator('#generate-btn')).toHaveText('COPIED TO CLIPBOARD!');
+});
+
+test('Sanctions UI ignores a distant keyword (false positive control)', async ({ page }) => {
+  await page.goto('/demo/crm/index.html?scripts=sanctionsui#/case/900126');
+  await page.waitForSelector('#sanctions-ui-container');
+  await page.keyboard.press('Alt+g');
+  await page.fill('#input-string',
+    'Queue note: REGION B watchlist batch 12 processed overnight. All entries in this batch were ' +
+    'auto-cleared by the screening engine and no manual action is required at this stage. ' +
+    'Separately, the customer uploaded a new ID for the unrelated name-change task.');
+  await expect(page.locator('#region')).toHaveValue('REGION B');
+  await expect(page.locator('#indication')).toHaveValue('');
+});
+
+test('Compliance Note synthesizes a template with a live DOM-scanned customer ID', async ({ page }) => {
+  page.on('dialog', d => d.accept('555123'));
+  await page.goto('/demo/crm/index.html?scripts=note#/case/900125');
+  await page.keyboard.press('Alt+r');
+  await page.fill('#compliance-input-text', RAW_NOTE);
+  await page.getByRole('button', { name: 'Synthesize & Copy' }).click();
+  await expect(page.locator('#hud-clips')).toContainText('cust_900125');
+  await expect(page.locator('#hud-clips')).toContainText('PROCEDURE_C');
+});
+
+test('Macro 01 verifies the paste, retries the dropped attempt, then saves', async ({ page }) => {
+  page.on('dialog', d => d.accept('555123'));
+  await page.goto('/demo/crm/index.html?scripts=macro01#/case/900123');
+  await page.waitForSelector('#inputLogIdField');
+  await page.keyboard.press('Alt+v');
+  await expect(page.locator('#hud-log')).toContainText('DROPPED paste attempt 1');
+  await expect(page.locator('#hud-log')).toContainText('Case saved & closed.');
+  await expect(page.locator('#hud-clips')).toContainText('PROCEDURE_01');
+});
+
+test('Queue Transfer drives a body-portaled dropdown and stops for the human', async ({ page }) => {
+  await page.goto('/demo/crm/index.html?scripts=queue#/case/900124');
+  await page.waitForSelector('#Case_Status_input');
+  await page.keyboard.press('Alt+y');
+  await expect(page.locator('#Case_Status_input')).toHaveValue('Transferred');
+  await expect(page.locator('#Case_LogDescription_input')).toHaveValue('Transferred to relevant team');
+  await expect(page.locator('.custom-select-portal')).toBeVisible();
+});
+
+test('Case router auto-opens a queue link exactly once', async ({ page }) => {
+  await page.goto('/demo/crm/index.html?scripts=router#/queue');
+  await expect(page).toHaveURL(/#\/case\/900123/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/queue/);
+  await expect(page).toHaveURL(/#\/case\/900124/, { timeout: 15000 });
+});
+
+test('Scope Bridge advances the digest-gated cascade', async ({ page }) => {
+  page.on('dialog', d => d.accept('555123'));
+  await bootPortal(page, '/demo/portal/index.html?scripts=scopebridge&form=standard#/compliance/profile/900123/notes');
+  await page.keyboard.press('Alt+s');
+  await expect(page.locator('select[ng-model="ctrl.note.team"]')).toHaveValue('number:11');
+  await expect(page.locator('select[ng-model="ctrl.note.category"]')).toHaveValue('number:51');
+  await expect(page.locator('select[ng-model="ctrl.note.disposition"]')).toHaveValue('number:61');
+  await expect(page.locator('#description-field')).toContainText('555123');
+});
+
+test('Automated Translation submits only after the model registers', async ({ page }) => {
+  await bootPortal(page, '/demo/portal/index.html?scripts=translation#/compliance/profile/900123/translation');
+  await expect(page.locator('.trans-row')).toHaveCount(1);
+  await page.keyboard.press('Alt+u');
+  await expect(page.locator('.trans-row')).toHaveCount(2);
+  await expect(page.locator('.trans-row').last()).toContainText('Native Speaker');
+});
+
+test('Context multi tool approves a standard requirement end to end', async ({ page }) => {
+  await bootPortal(page, '/demo/portal/index.html?scripts=multitool#/compliance/profile/900123/requirements');
+  await page.locator('.req-row', { hasText: 'Address Verification (POR)' }).click();
+  await page.keyboard.press('Control+q');
+  await expect(
+    page.locator('.req-row', { hasText: 'Address Verification (POR)' }).locator('.pill')
+  ).toHaveText('Approved');
+});
+
+test('Highlighter marks seeded and asynchronously injected risk flags', async ({ page }) => {
+  await bootPortal(page, '/demo/portal/index.html?scripts=highlighter&scenario=highlighter#/compliance/profile/900123/signals');
+  await expect(page.locator('mark.alert-highlighter-mark').first()).toBeVisible();
+  const seeded = await page.locator('mark.alert-highlighter-mark').count();
+  expect(seeded).toBeGreaterThan(5);
+  await page.getByRole('button', { name: 'Inject note now' }).click();
+  await expect.poll(async () => page.locator('mark.alert-highlighter-mark').count()).toBeGreaterThan(seeded);
+});
+
+test('Tag Automation waits for cross-frame network idle, then saves a rule', async ({ page }) => {
+  await bootPortal(page, '/demo/portal/index.html?scripts=tagautomation&scenario=tagautomation#/profile/900123/overview');
+  await page.keyboard.press('Alt+c');
+  await expect(page).toHaveURL(/GeneralInfo/);
+  await expect(page.locator('.rule-row')).toHaveCount(3, { timeout: 60000 });
+  await expect(page.locator('.rule-row').first()).toContainText('Periodic review');
+});
+
+test('Account Restriction pierces Shadow DOM and iframe, then copies the reference', async ({ page }) => {
+  page.on('dialog', d => d.accept('Passport 12345678'));
+  await page.goto('/demo/crm/index.html?scripts=restriction#/customer/900127');
+  await page.waitForSelector('[data-action="openRestrictionModal"]');
+  await page.keyboard.press('Alt+v');
+  await expect(page.locator('#rxAcctState')).toHaveText('Restricted', { timeout: 60000 });
+  await expect(page.locator('#hud-clips')).toContainText('12345678');
+});

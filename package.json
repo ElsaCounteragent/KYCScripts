@@ -1,0 +1,16 @@
+{
+  "name": "kycscripts-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mock CRM / AngularJS portal / backoffice harness that runs the KYCScripts userscripts for real.",
+  "scripts": {
+    "demo": "node tools/serve.js",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "record": "playwright test --workers=1",
+    "patch:matches": "python tools/add_demo_matches.py"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

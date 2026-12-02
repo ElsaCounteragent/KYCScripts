@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backoffice · Case review — KYCScripts demo</title>
+<style>
+  :root{--bg:#120d07;--surface:#1c140a;--surface2:#241a0d;--line:rgba(255,180,84,.26);
+    --ink:#f4ead9;--muted:#c2a878;--dim:#8a744c;--amber:#ffb454;--orange:#ff8a3d;--red:#ff5470;--green:#7ee787;
+    --grad:linear-gradient(135deg,#ffb454,#ff8a3d)}
+  *{box-sizing:border-box}
+  html{scrollbar-color:var(--amber) var(--surface);scrollbar-width:thin}
+  ::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:var(--surface)}
+  ::-webkit-scrollbar-thumb{background:var(--grad);border-radius:8px;border:2px solid var(--surface)}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+  .aurora{position:fixed;inset:-20%;pointer-events:none;background:
+    radial-gradient(40% 35% at 20% 20%,rgba(255,180,84,.14),transparent 70%),
+    radial-gradient(35% 30% at 85% 80%,rgba(255,138,61,.12),transparent 70%);animation:drift 40s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:translate(-1%,-1%)}to{transform:translate(2%,2%)}}
+  .topbar{position:relative;display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:rgba(20,14,7,.8)}
+  .brand{font-weight:700;color:var(--amber)}
+  .tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:20px;padding:2px 9px}
+  .wrap{position:relative;max-width:760px;margin:34px auto;padding:0 20px}
+  .card{background:linear-gradient(180deg,var(--surface),rgba(28,20,10,.7));border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 16px 44px rgba(0,0,0,.5);animation:rise .5s both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin-bottom:6px}
+  h1{margin:0 0 6px;font-size:24px}
+  .lede{color:var(--muted);margin:0 0 18px;font-size:13px}
+  .url{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--surface2);border:1px dashed var(--line);border-radius:9px;padding:11px 13px;color:var(--amber);word-break:break-all;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .kv{background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+  .kv b{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:3px}
+  .status{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green);animation:pulse 1.4s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .hint{margin-top:16px;font-size:12px;color:var(--dim);border-left:3px solid var(--amber);padding:8px 12px;background:var(--surface2);border-radius:0 8px 8px 0}
+  kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--amber)}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<div class="topbar">
+  <span class="brand">Backoffice</span>
+  <span class="tag">case review queue</span>
+  <span class="tag" id="scriptBadge" style="margin-left:auto"></span>
+</div>
+<div class="wrap">
+  <div class="card">
+    <div class="eyebrow">Compliance · review route</div>
+    <h1>Case <span id="caseId">—</span></h1>
+    <p class="lede">This backoffice URL carries tracking parameters and a fragment. The ID extractor reads the entity ID from the path, ignoring the noise, then opens the portal profile and closes this tab.</p>
+    <div class="url" id="dirtyUrl"></div>
+    <div class="grid">
+      <div class="kv"><b>Customer</b><span id="cust">—</span></div>
+      <div class="kv"><b>Queue</b>General KYC</div>
+      <div class="kv"><b>Priority</b>Standard</div>
+      <div class="kv"><b>Extracted ID</b><span id="extracted">—</span></div>
+    </div>
+    <div class="status"><span class="dot"></span><span id="state">Waiting for the ID extractor to route this case…</span></div>
+    <div class="hint">The script opens <kbd>portal/#/profile/{id}/overview</kbd> in a sized window and closes this tab. Opened via <kbd>window.open</kbd> so <kbd>window.close()</kbd> is permitted.</div>
+  </div>
+</div>
+<script src="../hud.js"></script>
+<script src="../gm-shim.js"></script>
+<script src="../loader.js"></script>
+<script>
+(function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  var keys = params.get('scripts') || 'idredirect';
+  var m = (location.hash || '').match(/review\/(\d+)/);
+  var id = m ? m[1] : '900123';
+  document.getElementById('caseId').textContent = id;
+  document.getElementById('cust').textContent = 'cust_' + id;
+  document.getElementById('extracted').textContent = id;
+  document.getElementById('dirtyUrl').textContent = location.href;
+  document.getElementById('scriptBadge').textContent = 'scripts: ' + keys;
+  if (window.__hudInit) {
+    window.__hudInit({ title: 'ID extract & redirect  [' + keys + ']', steps: [
+      'The extractor parses the entity ID from the dirty URL (ignores ?query and #fragment).',
+      'It opens the portal overview in a 1200×800 window.',
+      'This backoffice tab then closes itself (window.close is allowed because it was script-opened).'], fixtures: [] });
+  }
+  window.__loadDemoScripts('../../', keys, function () {
+    var s = document.getElementById('state');
+    if (s) { s.textContent = 'ID extracted — opening the portal profile and closing this tab…'; }
+  });
+})();
+</script>
+</body>
+</html>

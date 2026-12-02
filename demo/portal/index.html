@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy Portal — KYCScripts demo</title>
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div id="bootOverlay" class="boot-overlay">
+  <div class="boot-mark">
+    <svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.4-16 22C14.8 39.4 8 32 8 22V10Z" fill="none" stroke="url(#bg1)" stroke-width="2.6"/><path d="M16 24l6 6 11-12" fill="none" stroke="#38d6e0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#38d6e0"/></linearGradient></defs></svg>
+  </div>
+  <div class="boot-title">Booting AngularJS 1.8 portal</div>
+  <div class="boot-sub">loading framework · compiling scopes · wiring digest cycles</div>
+  <div class="boot-bar"><span></span></div>
+</div>
+
+<div id="angularNotice" class="notice hidden">
+  <h2>AngularJS failed to load</h2>
+  <p>The portal needs AngularJS 1.8.3 once. Either connect to the internet and reload, or download
+  <code>angular.min.js</code> (1.8.3) into <code>demo/portal/vendor/</code> and reload — the portal tries the local copy first.</p>
+</div>
+
+<div id="portalApp" ng-cloak ng-controller="PortalCtrl as ctrl">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.4-16 22C14.8 39.4 8 32 8 22V10Z" fill="none" stroke="#7c6cff" stroke-width="3"/><path d="M16 24l6 6 11-12" fill="none" stroke="#38d6e0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Legacy Portal</span><em>AngularJS 1.8</em>
+    </div>
+    <div class="cust-chip">
+      <span class="avatar">TP</span>
+      <span class="cust-name">{{ctrl.profile.name}}</span>
+      <span class="cust-login">{{ctrl.profile.login}}</span>
+    </div>
+    <div class="top-status">
+      <span class="stat" id="header-profile-status">status <span>{{ctrl.profile.status}}</span></span>
+      <span class="stat tier" id="header-compliance-level">{{ctrl.profile.tier}}</span>
+      <span class="digest-chip" title="AngularJS digest cycles since boot"><i></i>digests <b id="digestCount">0</b></span>
+      <span class="scripts-chip">{{ctrl.scriptKeys}}</span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <nav class="nav">
+        <div class="nav-label">Profile</div>
+        <a ng-href="#/profile/{{ctrl.profile.id}}/overview" ng-class="{active: ctrl.route.tab==='overview'}">
+          <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></svg>Overview</a>
+        <a ng-href="#/profile/{{ctrl.profile.id}}/GeneralInfo" ng-class="{active: ctrl.route.tab==='general'}">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>General info</a>
+        <div class="nav-label">Compliance</div>
+        <a ng-href="#/compliance/profile/{{ctrl.profile.id}}/notes" ng-class="{active: ctrl.route.tab==='notes'}">
+          <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6Z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg>Note composer</a>
+        <a ng-href="#/compliance/profile/{{ctrl.profile.id}}/translation" ng-class="{active: ctrl.route.tab==='translation'}">
+          <svg viewBox="0 0 24 24"><path d="M4 5h9M8 3v2c0 5-2.5 8-5 10M6 9c1 3 4 6 7 7M13 21l4-10 4 10M14.5 17h5"/></svg>Translation</a>
+        <a ng-href="#/compliance/profile/{{ctrl.profile.id}}/requirements" ng-class="{active: ctrl.route.tab==='requirements'}">
+          <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5l1.5 1.5L8 4M4 11l1.5 1.5L8 10M4 17l1.5 1.5L8 16"/></svg>Requirements</a>
+        <a ng-href="#/compliance/profile/{{ctrl.profile.id}}/signals" ng-class="{active: ctrl.route.tab==='signals'}">
+          <svg viewBox="0 0 24 24"><path d="M12 3 2 20h20Z"/><path d="M12 9v5M12 17h.01"/></svg>Risk signals</a>
+      </nav>
+
+      <div class="bench">
+        <div class="bench-title">Demo bench <span>live</span></div>
+        <div class="bench-row">
+          <label>Note form</label>
+          <div class="seg">
+            <button ng-class="{on: ctrl.formVariant==='standard'}" ng-click="ctrl.formVariant='standard'">Standard</button>
+            <button ng-class="{on: ctrl.formVariant==='sanctions'}" ng-click="ctrl.formVariant='sanctions'">Sanctions</button>
+          </div>
+        </div>
+        <div class="bench-row">
+          <label>Cascade latency</label>
+          <select ng-model="ctrl.bench.latency" ng-options="v as (v + ' ms') for v in ctrl.latencyOptions"></select>
+        </div>
+        <div class="bench-row">
+          <label>Questionnaire answer</label>
+          <select ng-model="ctrl.bench.scenario">
+            <option value="typo">Mistake / typo</option>
+            <option value="newid">New ID / different number</option>
+            <option value="nomistake">Can't remember</option>
+          </select>
+        </div>
+        <div class="bench-row check">
+          <label><input type="checkbox" ng-model="ctrl.bench.inspector"> Scope inspector</label>
+        </div>
+        <div class="bench-row seeds">
+          <button class="mini" ng-click="ctrl.seed('bridgeInput')">Bridge sample</button>
+          <button class="mini" ng-click="ctrl.seed('sanctionsLow')">Sanctions Low</button>
+          <button class="mini" ng-click="ctrl.seed('sanctionsHigh')">Sanctions High</button>
+          <button class="mini" ng-click="ctrl.seed('falsePositive')">False positive</button>
+        </div>
+        <button class="btn ghost wide" ng-click="ctrl.resetState()">Reset profile state</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section ng-if="ctrl.route.tab==='overview'" ng-include="'tpl-overview'" autoscroll="false"></section>
+      <section ng-if="ctrl.route.tab==='general'" ng-include="'tpl-general'" autoscroll="false"></section>
+      <section ng-if="ctrl.route.tab==='notes'" ng-include="'tpl-notes'" autoscroll="false"></section>
+      <section ng-if="ctrl.route.tab==='translation'" ng-include="'tpl-translation'" autoscroll="false"></section>
+      <section ng-if="ctrl.route.tab==='requirements'" ng-include="'tpl-requirements'" autoscroll="false"></section>
+      <section ng-if="ctrl.route.tab==='signals'" ng-include="'tpl-signals'" autoscroll="false"></section>
+    </main>
+  </div>
+
+  <div class="toasts">
+    <div class="toast" ng-repeat="t in ctrl.toasts" ng-class="t.kind">
+      <span>{{t.msg}}</span>
+      <button ng-if="t.undo" ng-click="ctrl.undoToast(t)">Undo</button>
+    </div>
+  </div>
+</div>
+
+<script src="../fixtures.js"></script>
+<script src="../hud.js"></script>
+<script src="../gm-shim.js"></script>
+<script src="../loader.js"></script>
+<script>
+(function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  window.__portalParams = params;
+  window.__loadDemoScripts('../../', params.get('scripts') || 'scopebridge,sanctionsfill');
+
+  function loadFirst(srcs, ok, fail) {
+    var i = 0;
+    (function next() {
+      if (i >= srcs.length) { fail(); return; }
+      var s = document.createElement('script');
+      s.src = srcs[i++];
+      s.onload = ok;
+      s.onerror = function () { s.remove(); next(); };
+      document.head.appendChild(s);
+    })();
+  }
+  function loadSeq(srcs, ok, fail) {
+    var i = 0;
+    (function next() {
+      if (i >= srcs.length) { ok(); return; }
+      var s = document.createElement('script');
+      s.src = srcs[i++];
+      s.onload = next;
+      s.onerror = fail;
+      document.head.appendChild(s);
+    })();
+  }
+  function fail() {
+    document.getElementById('bootOverlay').classList.add('hidden');
+    document.getElementById('angularNotice').classList.remove('hidden');
+  }
+  loadFirst([
+    'vendor/angular.min.js',
+    'https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js'
+  ], function () {
+    loadSeq(['app.js', 'templates.js', 'general.js'], function () { window.__bootPortal(); }, fail);
+  }, fail);
+})();
+</script>
+</body>
+</html>

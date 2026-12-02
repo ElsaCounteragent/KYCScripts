@@ -5,6 +5,8 @@
 // @description  Automatically opens specific compliance review items on profile overview pages. Uses SessionStorage to prevent duplicate clicks during SPA navigation.
 // @author       Sanitized Portfolio Version
 // @match        *://internal-crm.company.local/*
+// @match        *://localhost:8080/*
+// @match        *://127.0.0.1:8080/*
 // @grant        none
 // ==/UserScript==
 

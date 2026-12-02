@@ -5,21 +5,22 @@
 // @description  Continuously monitors and highlights critical compliance risk flags using a TreeWalker and debounced MutationObservers to prevent UI lag.
 // @author       Sanitized Portfolio Version
 // @match        https://internal-portal.company.local/*
+// @match        *://localhost:8080/*
+// @match        *://127.0.0.1:8080/*
 // @grant        none
 // ==/UserScript==
 
 /*
  * DISCLAIMER:
  * Sanitized portfolio version of an internal compliance tool.
- * Highlights advanced DOM traversal using `document.createTreeWalker` for 
- * high-performance text node scanning, combined with debounced MutationObservers 
+ * Highlights advanced DOM traversal using `document.createTreeWalker` for
+ * high-performance text node scanning, combined with debounced MutationObservers
  * to handle heavy asynchronous UI repaints without causing browser lag.
  */
 
 (function() {
     'use strict';
 
-    // Genericized compliance and risk flags
     const keywords = [
         'UNVERIFIED',
         'SUSPICIOUS ACTIVITY',
@@ -33,10 +34,10 @@
         'COMPLIANCE QUESTIONNAIRE'
     ];
 
-    // Regex to match any of the keywords, case-insensitive, using word boundaries
-    const regex = new RegExp(`\\b(${keywords.join('|')})\\b`, 'gi');
+    // Restored the \b word boundaries lost during sanitization, and reset lastIndex
+    // before each test so the global regex does not skip matches across text nodes.
+    const regex = new RegExp('\\b(' + keywords.join('|') + ')\\b', 'gi');
 
-    // Highlight styles configured for dark mode readability with a neon effect
     const defaultStyle = 'background-color: #ff0000 !important; color: #ffffff !important; font-weight: 900 !important; padding: 2px 6px !important; border-radius: 4px !important; box-shadow: 0 0 8px rgba(255,0,0,0.8) !important; text-transform: uppercase;';
 
     const customStyles = {
@@ -45,20 +46,19 @@
     };
 
     function scanAndHighlight() {
-        // TreeWalker is vastly more performant than querySelectorAll for scanning raw text nodes
         const walker = document.createTreeWalker(
             document.body,
             NodeFilter.SHOW_TEXT,
             {
                 acceptNode: function(node) {
                     const parent = node.parentNode;
-                    // Ignore scripts, styles, and nodes we've already processed to prevent infinite loops
                     if (parent && (parent.nodeName === 'SCRIPT' ||
                         parent.nodeName === 'STYLE' ||
                         parent.nodeName === 'NOSCRIPT' ||
                         parent.classList.contains('alert-highlighter-mark'))) {
                         return NodeFilter.FILTER_REJECT;
                     }
+                    regex.lastIndex = 0;
                     if (regex.test(node.nodeValue)) {
                         return NodeFilter.FILTER_ACCEPT;
                     }
@@ -77,30 +77,22 @@
             const text = node.nodeValue;
             const fragment = document.createDocumentFragment();
             let lastIndex = 0;
-            regex.lastIndex = 0; // Reset regex state for global matching
+            regex.lastIndex = 0;
             let match;
 
             while ((match = regex.exec(text)) !== null) {
-                // Append standard text before the matched keyword
                 if (match.index > lastIndex) {
                     fragment.appendChild(document.createTextNode(text.substring(lastIndex, match.index)));
                 }
-
-                // Inject the highlighted UI component
                 const mark = document.createElement('mark');
                 mark.className = 'alert-highlighter-mark';
-
-                // Determine the style based on the matched keyword (fallback to default red)
                 const matchKey = match[0].toUpperCase();
                 mark.style.cssText = customStyles[matchKey] || defaultStyle;
-
                 mark.textContent = match[0];
                 fragment.appendChild(mark);
-
                 lastIndex = regex.lastIndex;
             }
 
-            // Append any remaining text
             if (lastIndex < text.length) {
                 fragment.appendChild(document.createTextNode(text.substring(lastIndex)));
             }
@@ -111,13 +103,10 @@
         });
     }
 
-    // Execute initial scan after the base framework bootstraps
     setTimeout(scanAndHighlight, 1500);
 
-    // Deploy the observer to watch for dynamic asynchronous data loading
     let debounceTimer;
     const observer = new MutationObserver(() => {
-        // Debouncing prevents browser lag and layout thrashing during heavy UI repaints
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(scanAndHighlight, 300);
     });

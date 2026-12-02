@@ -5,6 +5,8 @@
 // @description  Activates on Alt+E. Polls & sets AngularJS dropdowns dynamically, extracts sanctions context from clipboard via localized regex, and fills compliance forms.
 // @author       Sanitized Portfolio Version
 // @match        https://internal-portal.company.local/*
+// @match        *://localhost:8080/*
+// @match        *://127.0.0.1:8080/*
 // @grant        GM_setClipboard
 // @grant        unsafeWindow
 // ==/UserScript==

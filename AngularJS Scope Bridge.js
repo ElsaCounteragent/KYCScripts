@@ -4,6 +4,8 @@
 // @version      8.3
 // @description  Bridges Tampermonkey with legacy AngularJS SPAs to safely update scope models and auto-paste into description boxes.
 // @match        https://internal-portal.company.local/*
+// @match        *://localhost:8080/*
+// @match        *://127.0.0.1:8080/*
 // @grant        GM_setClipboard
 // @grant        unsafeWindow
 // ==/UserScript==

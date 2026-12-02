@@ -1,0 +1,243 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KYCScripts — live demo launcher</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0a0f18;color:#c9d6ea;font:15px/1.55 system-ui,sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 20px 60px}
+  h1{color:#8fd3ff;margin:0 0 6px;font-size:28px}
+  h2{color:#8fd3ff;font-size:17px;margin:30px 0 10px}
+  .sub{color:#7f93b5;margin:0 0 18px}
+  code,pre{background:#0d1420;border:1px solid #22304a;border-radius:6px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+  code{padding:1px 6px}
+  pre{padding:10px 14px;overflow-x:auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .card{background:#0d1420;border:1px solid #22304a;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px;transition:border-color .16s,transform .16s}
+  .card:hover{border-color:#3b4a63;transform:translateY(-2px)}
+  .card h3{margin:0;color:#e6eefc;font-size:15px}
+  .card p{margin:0;color:#7f93b5;font-size:13px;flex:1}
+  kbd{background:#1b2740;border:1px solid #3b4a63;border-bottom-width:2px;border-radius:5px;padding:1px 7px;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#ffcc66}
+  .tags{color:#51617d;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+  .launch{display:inline-block;background:#1f6feb;color:#fff;text-decoration:none;border-radius:6px;padding:7px 14px;font-weight:600;font-size:13px;text-align:center;border:0;cursor:pointer;font-family:inherit}
+  .launch:hover{background:#3b82f6}
+  .launch.violet{background:#7c6cff}
+  .launch.violet:hover{background:#948aff}
+  .launch.amber{background:#ff8a3d}
+  .launch.amber:hover{background:#ffa25e}
+  .note{border-left:3px solid #ffcc66;padding:8px 14px;background:#0d1420;color:#c9d6ea;font-size:13px;border-radius:0 6px 6px 0}
+  .done{border-left:3px solid #7ee787;padding:8px 14px;background:#0d1420;color:#c9d6ea;font-size:13px;border-radius:0 6px 6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>KYCScripts — live demo</h1>
+  <p class="sub">A mock CRM, a real AngularJS 1.8 portal and a backoffice app that reproduce the hostile quirks these
+  userscripts were built to defeat: paste-only editors, async modals, body-portaled dropdowns, embedded iframes,
+  digest-gated cascades, delayed cross-frame network, Shadow DOM encapsulation, dirty URLs. All data is synthetic.
+  The scripts run here <strong>unmodified</strong> (logic-wise) via a small GM_* shim — no extension needed.</p>
+
+  <h2>Run it</h2>
+  <pre>node tools/serve.js          # or: python -m http.server 8080
+# open http://localhost:8080/demo/</pre>
+  <p class="note">Use Chrome or Edge (the macros construct synthetic ClipboardEvents). Click a scenario, then click
+  the page once so hotkeys and clipboard access work. The HUD shows steps, a live event log and a clipboard mirror.
+  Run one scenario tab at a time. The portal loads AngularJS 1.8.3 from CDN once — for offline use drop
+  <code>angular.min.js</code> into <code>demo/portal/vendor/</code>. Scenarios that close their own window open via
+  <code>window.open</code>, so a brief flash followed by the window disappearing is the script succeeding.</p>
+
+  <h2>Pass 1 — CRM: paste loops, signaling, portaled dropdowns</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="tags">verified paste loop / modal slam</div>
+      <h3>Macro 01</h3>
+      <p>Alt+V builds a review template, submits PROCEDURE_01, pastes into an editor that rejects programmatic
+      writes (the first paste is dropped on purpose), verifies, retries, dismisses the modal and saves.</p>
+      <div><kbd>Alt</kbd>+<kbd>V</kbd></div>
+      <a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=macro01,note,sanctionsui#/case/900123">Open scenario</a>
+    </div>
+    <div class="card">
+      <div class="tags">cross-frame GM signaling</div>
+      <h3>Cross-Frame Macro</h3>
+      <p>The hotkey fires in the top page; the log panel lives in a same-origin iframe. GM_setValue signals are
+      broadcast into the iframe, which submits, pastes, verifies and saves on its own.</p>
+      <div><kbd>Alt</kbd>+<kbd>Q</kbd> / <kbd>Alt</kbd>+<kbd>A</kbd></div>
+      <a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=crossframe#/case/900123/split">Open scenario</a>
+    </div>
+    <div class="card">
+      <div class="tags">portaled dropdowns / human-in-the-loop</div>
+      <h3>Queue Transfer</h3>
+      <p>Pastes and verifies a transfer note, then drives a dropdown whose options are portaled to &lt;body&gt;,
+      sets status via a full mouse-event sequence, fills the description — and leaves the queue choice to you.</p>
+      <div><kbd>Alt</kbd>+<kbd>Y</kbd> / <kbd>Alt</kbd>+<kbd>H</kbd> / <kbd>Alt</kbd>+<kbd>U</kbd></div>
+      <a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=queue,note,sanctionsui#/case/900124">Open scenario</a>
+    </div>
+    <div class="card">
+      <div class="tags">UI overlay / regex synthesis / DOM scan</div>
+      <h3>Compliance Note</h3>
+      <p>Alt+R opens an injected overlay that parses raw notes into a standardized template. The customer ID is
+      scanned live from the page DOM, not hardcoded.</p>
+      <div><kbd>Alt</kbd>+<kbd>R</kbd></div>
+      <a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=note,sanctionsui#/case/900125">Open scenario</a>
+    </div>
+    <div class="card">
+      <div class="tags">context-window regex / false-positive control</div>
+      <h3>Sanctions Extraction UI</h3>
+      <p>Alt+G toggles a terminal-style panel. Extraction is restricted to a character window around the detected
+      region — try the false-positive fixture to see distant keywords get ignored.</p>
+      <div><kbd>Alt</kbd>+<kbd>G</kbd></div>
+      <a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=sanctionsui#/case/900126">Open scenario</a>
+    </div>
+    <div class="card">
+      <div class="tags">polling / loop prevention</div>
+      <h3>Case router</h3>
+      <p>Watch the queue: fresh "Open profile" links are scrolled into view and clicked automatically, then tagged
+      with a data attribute so they are never clicked twice. New cases arrive every 6 seconds.</p>
+      <div>automatic</div>
+      <a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=router#/queue">Open scenario</a>
+    </div>
+  </div>
+
+  <h2>Pass 2 — AngularJS portal: real digest cycles</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="tags">scope bridging / digest cycles</div>
+      <h3>AngularJS Scope Bridge</h3>
+      <p>Alt+W/S sets four cascading dropdowns through the real AngularJS scope ($eval + $apply + ng-change).
+      Dependent options only render after a genuine digest — raise the cascade latency to watch the script poll.
+      A live scope inspector and digest counter prove the model updates.</p>
+      <div><kbd>Alt</kbd>+<kbd>W</kbd> / <kbd>Alt</kbd>+<kbd>S</kbd></div>
+      <a class="launch violet" target="_blank" rel="noopener" href="portal/index.html?scripts=scopebridge&form=standard#/compliance/profile/900123/notes">Open scenario</a>
+    </div>
+    <div class="card">
+      <div class="tags">scope bridge + clipboard extraction</div>
+      <h3>Sanctions Autofill</h3>
+      <p>Alt+E reads the clipboard, extracts region/indication with the context-window engine, bridges four
+      dropdowns, fills Subject + Description and copies the template. Seed Low / High fixtures from the bench —
+      High POR produces the restriction variant.</p>
+      <div><kbd>Alt</kbd>+<kbd>E</kbd></div>
+      <a class="launch violet" target="_blank" rel="noopener" href="portal/index.html?scripts=sanctionsfill&form=sanctions#/compliance/profile/900123/notes">Open scenario</a>
+    </div>
+    <div class="card">
+      <div class="tags">synthetic events / digest timing</div>
+      <h3>Automated Translation</h3>
+      <p>Alt+U (German, id 98) / Alt+J (Romanian, id 77) opens the modal, selects Native Speaker + language,
+      inserts the confirmation text and submits — the button enables only after Angular registers the model.</p>
+      <div><kbd>Alt</kbd>+<kbd>U</kbd> / <kbd>Alt</kbd>+<kbd>J</kbd></div>
+      <a class="launch violet" target="_blank" rel="noopener" href="portal/index.html?scripts=translation#/compliance/profile/900123/translation">Open scenario</a>
+    </div>
+    <div class="card">
+      <div class="tags">context-aware decision tree</div>
+      <h3>Context multi tool</h3>
+      <p>Ctrl+Q reads the selected requirement and routes: typo → Approved, new ID → no action,
+      can't remember → NotRelevant + Invalid answer; standard requirements → Add review → Approved → OK.
+      Switch the answer scenario live in the Demo bench.</p>
+      <div><kbd>Ctrl</kbd>+<kbd>Q</kbd></div>
+      <a class="launch violet" target="_blank" rel="noopener" href="portal/index.html?scripts=multitool&scenario=requirements#/compliance/profile/900123/requirements">Open scenario</a>
+    </div>
+  </div>
+
+  <h2>Pass 3 — watchers, routing &amp; lifecycle</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="tags">MutationObserver / sessionStorage dedupe</div>
+      <h3>Auto-Open Reviews</h3>
+      <p>On the overview, the first matching review item opens automatically and a session key records it.
+      Go back or reload — it is not opened again. SPA-navigation-aware loop prevention.</p>
+      <div>automatic</div>
+      <a class="launch violet" target="_blank" rel="noopener" href="portal/index.html?scripts=autoopen&scenario=autoopen#/profile/900123/overview">Open scenario</a>
+    </div>
+    <div class="card">
+      <div class="tags">event-driven promises / window.close</div>
+      <h3>Compliance level updater</h3>
+      <p>Status Approved + tier below Tier-3 triggers an edit to Tier-3; the save button enables via an attribute
+      observer, the header text updates, then the window closes itself. Tick the reload option to see the recovery path.</p>
+      <div>automatic · closes window</div>
+      <button class="launch violet" onclick="openScenario('portal/index.html?scripts=levelupdater&scenario=levelupdater#/profile/900123/overview','width=1180,height=840')">Open scenario</button>
+    </div>
+    <div class="card">
+      <div class="tags">ng-hide visibility / click-once</div>
+      <h3>Element Auto-Clicker</h3>
+      <p>On a compliance route the workflow action chip starts hidden, un-hides after ~2.5s, and is clicked exactly
+      once before the observer disconnects. Reload to re-arm.</p>
+      <div>automatic</div>
+      <a class="launch violet" target="_blank" rel="noopener" href="portal/index.html?scripts=elementclicker&scenario=elementclicker#/compliance/profile/900123/requirements">Open scenario</a>
+    </div>
+    <div class="card">
+      <div class="tags">regex ID extraction / cross-portal</div>
+      <h3>ID extract &amp; redirect</h3>
+      <p>A dirty backoffice URL (?track&amp;src#fragment) is parsed for the entity ID, the portal overview opens in a
+      sized window, and the backoffice tab closes itself.</p>
+      <div>automatic · closes window</div>
+      <button class="launch amber" onclick="openScenario('backoffice/index.html?scripts=idredirect#/compliance/review/900123?track=utm-77&src=queue','width=1100,height=780')">Open scenario</button>
+    </div>
+    <div class="card">
+      <div class="tags">TreeWalker / debounced observer</div>
+      <h3>Important text highlighter</h3>
+      <p>Risk flags in the briefing and seeded notes are highlighted; asynchronously injected analyst notes are picked
+      up by the debounced observer. Restored the lost \b word boundaries so matching actually works.</p>
+      <div>automatic</div>
+      <a class="launch violet" target="_blank" rel="noopener" href="portal/index.html?scripts=highlighter&scenario=highlighter#/compliance/profile/900123/signals">Open scenario</a>
+    </div>
+    <div class="card">
+      <div class="tags">Unicode NFD / legacy ASCII</div>
+      <h3>Transliterator</h3>
+      <p>Alt+T prompts for text and normalizes Turkish / Nordic / Polish characters to ASCII for the legacy backend.
+      Copy a sample from the Risk-signals page and paste it in.</p>
+      <div><kbd>Alt</kbd>+<kbd>T</kbd></div>
+      <a class="launch violet" target="_blank" rel="noopener" href="portal/index.html?scripts=transliterator&scenario=transliterator#/compliance/profile/900123/signals">Open scenario</a>
+    </div>
+  </div>
+
+  <h2>Pass 4 — instrumentation &amp; encapsulation</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="tags">fetch/XHR instrumentation / network idle</div>
+      <h3>Compliance Tag Automation</h3>
+      <p>Alt+C routes to General info and waits for real network idle across the page <em>and</em> its embedded
+      session frame, then opens the rules modal, waits for its init API, sets the application, picks a portaled
+      mat-option and saves. Raise API latency to make the wait obvious.</p>
+      <div><kbd>Alt</kbd>+<kbd>C</kbd></div>
+      <a class="launch violet" target="_blank" rel="noopener" href="portal/index.html?scripts=tagautomation&scenario=tagautomation#/profile/900123/overview">Open scenario</a>
+    </div>
+    <div class="card">
+      <div class="tags">Shadow DOM + iframe deep search</div>
+      <h3>Automated Account Restriction</h3>
+      <p>Alt+V runs the 12-step closure workflow. Subject options only render after the category is set, the review
+      notes live in an iframe and the critical-alert checkbox in an open Shadow DOM — all reached by the recursive
+      deep search. Ends by copying the reference ID.</p>
+      <div><kbd>Alt</kbd>+<kbd>V</kbd></div>
+      <a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=restriction#/customer/900127">Open scenario</a>
+    </div>
+  </div>
+
+  <h2>Real Tampermonkey mode</h2>
+  <p class="sub">Run <code>python tools/add_demo_matches.py</code> once to add localhost <code>@match</code> lines to
+  every userscript, then install them in Tampermonkey and disable the demo's injection by opening scenarios with
+  <code>&amp;scripts=none&amp;scenario=macro01</code> (the HUD steps stay visible). Enable only the scripts a scenario
+  needs — Macro 01 and Automated Account Restriction share Alt+V, and the macro scripts share the
+  <code>macro_signal</code> channel.</p>
+
+  <h2>Tests &amp; deployment</h2>
+  <pre>npm install
+npx playwright install chromium
+npm test</pre>
+  <p class="sub">The suite drives the real scripts against the mock environment and records video for every run into
+  <code>test-results/</code>. Pushing to <code>main</code> deploys the demo to GitHub Pages via
+  <code>.github/workflows/pages.yml</code> (enable Settings → Pages → Source: GitHub Actions first).</p>
+
+  <p class="done">All 18 userscripts are wired to a runnable scenario. See <code>docs/INTEGRATION.md</code> for the
+  apply procedure and the 18-row smoke table, and <code>docs/STATUS.md</code> for expectations, known limitations and
+  remaining work. Verify your tree any time with <code>node tools/verify_install.js</code>.</p>
+</div>
+<script>
+function openScenario(url, feats) {
+  window.open(url, '_blank', feats || 'width=1280,height=860');
+}
+</script>
+</body>
+</html>

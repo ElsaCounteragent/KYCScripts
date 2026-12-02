@@ -5,6 +5,8 @@
 // @description  Automatically updates customer compliance tiers using DOM listeners and MutationObservers instead of blind timeouts.
 // @author       Sanitized Portfolio Version
 // @match        https://internal-portal.company.local/*
+// @match        *://localhost:8080/*
+// @match        *://127.0.0.1:8080/*
 // @grant        window.close
 // ==/UserScript==
 

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Session frame — Legacy Portal</title>
+<style>
+  *{box-sizing:border-box}
+  html{scrollbar-color:#7c6cff #0b0e24;scrollbar-width:thin}
+  ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#0b0e24}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#7c6cff,#4f46e5);border-radius:8px}
+  body{margin:0;padding:12px;background:#0b0e24;color:#e9edff;font:13px/1.5 "Segoe UI",system-ui,sans-serif}
+  .title{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7c6cff;font-weight:700;margin-bottom:9px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px}
+  .kv{background:#10143a;border:1px solid rgba(124,108,255,.24);border-radius:8px;padding:8px 10px}
+  .kv b{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#697199;margin-bottom:2px}
+  .state{margin-top:10px;font-size:11px;color:#9aa3cf;display:flex;align-items:center;gap:7px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#ffb454;box-shadow:0 0 8px #ffb454}
+  .dot.ok{background:#52e08a;box-shadow:0 0 8px #52e08a}
+  .spin{animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+</style>
+</head>
+<body>
+<div class="title">Embedded session frame · own network activity</div>
+<div class="grid" id="grid"></div>
+<div class="state"><span class="dot spin" id="dot"></span><span id="state">bootstrapping — fetching session…</span></div>
+<script src="../gm-shim.js"></script>
+<script src="../loader.js"></script>
+<script>
+(function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  var delay = params.get('delay') || '1200';
+  // Load the userscript FIRST so its fetch/XHR instrumentation wraps this frame's network calls.
+  window.__loadDemoScripts('../../', params.get('scripts') || 'tagautomation', function () {
+    fetch('../api/session.json?delay=' + delay)
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var grid = document.getElementById('grid');
+        grid.innerHTML = '';
+        [['Session', data.session], ['Reviewer', data.reviewer], ['Region', data.region]].forEach(function (pair) {
+          var d = document.createElement('div');
+          d.className = 'kv';
+          d.innerHTML = '<b></b><span></span>';
+          d.querySelector('b').textContent = pair[0];
+          d.querySelector('span').textContent = pair[1];
+          grid.appendChild(d);
+        });
+        document.getElementById('dot').className = 'dot ok';
+        document.getElementById('state').textContent = 'session frame settled';
+      })
+      .catch(function () {
+        document.getElementById('state').textContent = 'session fetch failed';
+      });
+  });
+})();
+</script>
+</body>
+</html>

@@ -5,6 +5,8 @@
 // @description  Continuously monitors the CRM queue for new cases and automatically routes to the profile view while preventing duplicate clicks.
 // @author       Sanitized Portfolio Version
 // @match        https://internal-crm.company.local/*
+// @match        *://localhost:8080/*
+// @match        *://127.0.0.1:8080/*
 // @grant        none
 // ==/UserScript==
 

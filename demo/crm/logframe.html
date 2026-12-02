@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Log frame - Mock CRM</title>
+  <link rel="stylesheet" href="crm.css">
+</head>
+<body class="frame">
+  <div id="app"></div>
+  <script src="../gm-shim.js"></script>
+  <script src="components.js"></script>
+  <script src="../loader.js"></script>
+  <script>
+    var keys = new URLSearchParams(location.search).get('scripts') || 'crossframe';
+    window.MockCRM.buildAutologger(document.getElementById('app'), {
+      flaky: true,
+      onSaved: function () { parent.postMessage({ type: 'mock-case-saved' }, '*'); }
+    });
+    window.__loadDemoScripts('../../', keys);
+  </script>
+</body>
+</html>

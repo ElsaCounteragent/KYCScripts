@@ -5,6 +5,8 @@
 // @description  Automates complex multi-step compliance workflows. Features a custom Deep DOM Search utility to pierce Shadow DOMs and iframes, and legacy framework event bridging.
 // @author       Sanitized Portfolio Version
 // @match        *://internal-crm.company.local/*
+// @match        *://localhost:8080/*
+// @match        *://127.0.0.1:8080/*
 // @grant        GM_setClipboard
 // @run-at       document-idle
 // ==/UserScript==
