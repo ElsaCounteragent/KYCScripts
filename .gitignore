@@ -1,2 +1,2 @@
-*.tmp
-demo/portal/vendor/
+playwright-report/
+test-results/
