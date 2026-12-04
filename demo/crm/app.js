@@ -153,14 +153,14 @@
       'The clicked link is tagged data-automation-clicked="true" (inspect it in DevTools).',
       'Use the browser Back button: flagged links are skipped, the next fresh link is clicked.',
       'New cases arrive every 6s and are picked up too.'], fixtures: [] },
-    macro01: { title: 'Macro 01', steps: [
+    macro01: { title: 'Verified Paste Loop & Save Slam', steps: [
       'Click this page once (focus), then press Alt+V.',
       'Enter a document reference ID in the prompt, e.g. 555123.',
       'Watch: PROCEDURE_01 submitted -> success modal -> paste-only editor appears.',
       'The first paste is dropped on purpose: the script verifies the editor content and retries.',
       'Modal dismissed, Save & Close clicked, case returns to the queue.',
       'The clipboard mirror below shows the generated template.'], fixtures: [] },
-    crossframe: { title: 'Cross-Frame Macro', steps: [
+    crossframe: { title: 'Cross-Frame Signal Relay', steps: [
       'Keep this TOP page focused. Press Alt+Q (procedure B) or Alt+A (account cleared).',
       'For Alt+Q, type short notes into the prompt.',
       'The hotkey fires here, but the log panel lives in the iframe below.',
