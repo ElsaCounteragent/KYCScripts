@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         Macro 01
+// @name         Verified Paste Loop & Save Slam
 // @namespace    http://tampermonkey.net/
 // @version      1.0
 // @description  Full Automation: Auto-Submit, Verified Paste Loop, Ghost Delete, & Save/Close Slam for internal CRM workflows.

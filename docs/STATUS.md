@@ -29,7 +29,7 @@ signal, every mock-CRM reaction) and a clipboard mirror showing the last three w
 part that makes the techniques visible rather than invisible.
 
 **The failures are deliberate and labelled.** The CRM editor drops the first paste so you can watch
-Macro 01's verify-and-retry loop actually fire. The false-positive sanctions fixture exists so you
+Verified Paste Loop & Save Slam's verify-and-retry loop actually fire. The false-positive sanctions fixture exists so you
 can watch the context-window regex *refuse* to match. The portal's cascade latency slider lets you
 slow dependent-option rendering until the Scope Bridge's polling becomes observable.
 
@@ -55,7 +55,7 @@ employer identifiers, no client data, no real screening logic.
   into `demo/portal/vendor/`. The boot chain tries the local copy first.
 - **One scenario tab at a time.** GM storage is global, exactly like Tampermonkey. Two macro tabs
   will cross-talk on `macro_signal`.
-- **Hotkey collisions are inherent to the original scripts.** Alt+V is bound by both Macro 01 and
+- **Hotkey collisions are inherent to the original scripts.** Alt+V is bound by both Verified Paste Loop & Save Slam and
   Automated Account Restriction; Alt+U by both Automated Translation and Queue Transfer. The demo
   resolves this by loading only the scripts a scenario needs. Real Tampermonkey users must do the
   same manually.

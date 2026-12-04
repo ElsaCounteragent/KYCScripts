@@ -26,7 +26,6 @@ const REQUIRED = [
   'tools/serve.js',
   'tools/verify_install.js',
   'tests/demo.spec.js',
-  'docs/INTEGRATION.md',
   'docs/STATUS.md',
   'demo/index.html',
   'demo/gm-shim.js',

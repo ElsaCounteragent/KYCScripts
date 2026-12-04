@@ -19,8 +19,8 @@ async function bootPortal(page, url) {
 
 test('Sanctions UI extracts within the context window and compiles a template', async ({ page }) => {
   await page.goto('/demo/crm/index.html?scripts=sanctionsui#/case/900126');
-  await page.waitForSelector('#sanctions-ui-container');
   await page.keyboard.press('Alt+g');
+  await page.waitForSelector('#sanctions-ui-container', { state: 'visible' });
   await page.fill('#input-string', LOW_HIT);
   await expect(page.locator('#region')).toHaveValue('REGION C');
   await expect(page.locator('#indication')).toHaveValue('ID Place of birth');
@@ -30,8 +30,8 @@ test('Sanctions UI extracts within the context window and compiles a template', 
 
 test('Sanctions UI ignores a distant keyword (false positive control)', async ({ page }) => {
   await page.goto('/demo/crm/index.html?scripts=sanctionsui#/case/900126');
-  await page.waitForSelector('#sanctions-ui-container');
   await page.keyboard.press('Alt+g');
+  await page.waitForSelector('#sanctions-ui-container', { state: 'visible' });
   await page.fill('#input-string',
     'Queue note: REGION B watchlist batch 12 processed overnight. All entries in this batch were ' +
     'auto-cleared by the screening engine and no manual action is required at this stage. ' +
@@ -50,7 +50,7 @@ test('Compliance Note synthesizes a template with a live DOM-scanned customer ID
   await expect(page.locator('#hud-clips')).toContainText('PROCEDURE_C');
 });
 
-test('Macro 01 verifies the paste, retries the dropped attempt, then saves', async ({ page }) => {
+test('Verified Paste Loop & Save Slam verifies the paste, retries the dropped attempt, then saves', async ({ page }) => {
   page.on('dialog', d => d.accept('555123'));
   await page.goto('/demo/crm/index.html?scripts=macro01#/case/900123');
   await page.waitForSelector('#inputLogIdField');

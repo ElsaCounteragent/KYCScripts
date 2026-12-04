@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var MAP = {
-    macro01: 'Automated%20CRM%20Workflow%20(Macro%2001).js',
-    crossframe: 'Cross-Frame%20Macro.js',
+    macro01: 'Verified%20Paste%20Loop%20&%20Save%20Slam.js',
+    crossframe: 'Cross-Frame%20Signal%20Relay.js',
     queue: 'Queue%20Transfer.js',
     note: 'Compliance%20Note.js',
     sanctionsui: 'Context-Aware%20Sanctions%20Extraction%20%26%20Template%20Generator.js',
