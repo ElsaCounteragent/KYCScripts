@@ -1,57 +1,199 @@
-# KYC & Compliance Workflow Userscripts
+# KYCScripts
 
-This repository contains a collection of sanitized Tampermonkey userscripts built to assist with repetitive tasks in KYC, AML, and compliance review queues. These tools handle structured note preparation, basic form filling, and UI highlighting to help human reviewers move through complex, iframe-heavy CRM interfaces more efficiently.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Deploy demo](https://github.com/ElsaCounteragent/KYCScripts/actions/workflows/pages.yml/badge.svg)](https://github.com/ElsaCounteragent/KYCScripts/actions/workflows/pages.yml)
 
-## Disclaimer & Security Posture
+**18 sanitized KYC/AML compliance userscripts, each one runnable against a bundled mock CRM, a real AngularJS 1.8 portal and a backoffice app. No browser extension, no real data, no employer systems.**
 
-* **Human-in-the-loop:** These scripts do not make compliance decisions, approve accounts, or bypass security controls. They are strictly assistive tools designed to reduce manual clicking and copy-pasting.
-* **Sanitized code:** All proprietary employer URLs, internal DOM selectors, client data, and confidential workflow logic have been removed or replaced with generic placeholders.
-* **Local execution:** The scripts run entirely in the browser. They do not store information externally, exfiltrate data, or communicate with unauthorized third-party servers.
+▶ **Live demo:** <https://elsacounteragent.github.io/KYCScripts/demo/>
 
-## Installation
+## What this is
 
-These scripts are intended for use with a userscript manager like Tampermonkey or Violentmonkey.
-1. Install the Tampermonkey browser extension.
-2. Open the extension dashboard and create a new script.
-3. Copy the contents of the desired `.js` or `.user.js` file from this repository into the editor.
-4. Save the script and ensure it is enabled when visiting your target (local/sandbox) CRM environment.
+These scripts started life as personal automation for repetitive KYC, AML and compliance-review work inside a production CRM. This repository is the fully sanitized portfolio edition: every proprietary URL, internal selector, client identifier and confidential workflow detail has been replaced with generic placeholders and synthetic fixtures.
 
-## Repository Structure
+The scripts no longer target any real system — their `@match` patterns are placeholders (e.g. `https://internal-crm.company.local/*`) plus the local demo. Instead, the repo ships a **self-contained demo harness** (`demo/`) that reproduces the hostile UI quirks the scripts were originally built to defeat, and runs every script's automation logic **unmodified**:
 
-### Form & Workflow Automation
-* **AngularJS Scope Bridge.js:** Updates dropdown values in older web applications by triggering the necessary background framework events so the form registers the change.
-* **Automated CRM Workflow (Macro 01).js:** Fills out standard review templates and clicks through repetitive save dialogs in the CRM.
-* **Automated Translation.js:** Selects the correct language options and inserts standard confirmation text for translation reviews.
-* **Compliance Tag Automation.js:** Waits for background page loading to finish before clicking through the steps to add a compliance tag.
-* **Compliance level updater.js:** Changes a customer's compliance tier and automatically closes the tab once the save is confirmed.
-* **Context multi tool.js:** Reads the selected requirement type and routes the workflow to the correct approval or rejection steps.
-* **Cross-Frame Macro.js:** Coordinates button clicks and text pasting across different embedded frames within the CRM.
-* **Element Auto-Clicker.js:** Watches for specific buttons to appear on the screen and clicks them once they become active.
-* **Queue Transfer.js:** Sets the case status to transferred and opens the correct queue dropdown for manual selection.
-* **Sanctions Autofill.js:** Reads text from the clipboard, extracts key details, and fills out the sanctions review description box.
+- Paste-only editors that revert programmatic writes — and deliberately drop the first paste
+- Async success modals and dropdown options portaled to `<body>` by the UI framework
+- Same-origin iframes with their own network activity, and controls hidden inside open Shadow DOM
+- Real AngularJS 1.8.3 digest cycles that gate cascading dropdowns and submit buttons
+- Service-worker-delayed APIs, `ng-hide` elements that un-hide late, dirty URLs with query params and fragments
 
-### Navigation & Routing
-* **Auto-Open Compliance Reviews.js:** Uses session storage to remember which cases have been opened, preventing duplicate clicks during page navigation.
-* **Case router.js:** Monitors the queue for new cases and automatically clicks the link to open the customer profile.
-* **ID extract and redirect.js:** Pulls the customer ID from the current URL and opens their profile in a new, correctly formatted tab.
+All 18 scripts are wired to a runnable scenario in the launcher. 11 of them are covered by a 12-spec Playwright suite that records video of every run.
 
-### Text Processing & Data Extraction
-* **Automated Account Restriction.js:** Fills out the multi-step restriction form when a suspicious document is identified.
-* **Compliance Note.js:** Provides a simple pop-up interface to parse raw notes and format them into a standard compliance template.
-* **Context-Aware Sanctions Extraction & Template Generator.js:** Searches pasted text for specific regions and document types to build a standardized review note.
-* **Important text highlighter.js:** Scans the page for specific risk keywords and highlights them in bright colors so they are not missed during review.
-* **Transliterator.user.js:** Converts international characters with special accents into standard ASCII letters for legacy system compatibility.
+## Disclaimer & security posture
 
-## Tech Stack
+- **Human-in-the-loop:** nothing here makes compliance decisions, approves accounts, or bypasses security controls. The scripts reduce manual clicking and copy-pasting; Queue Transfer, for example, deliberately stops and leaves the final queue choice to the human.
+- **Sanitized code:** no employer URLs, internal DOM selectors, client data, or real screening logic remain.
+- **Synthetic data only:** `Test Personsson`, `cust_9001xx`, `REGION A–F`, `PROCEDURE_01/A/B/C`.
+- **Local execution:** everything runs in the browser against static files. No data is stored externally, exfiltrated, or sent to third-party servers (the only external request is the AngularJS CDN bundle, which can be vendored for offline use).
 
-* JavaScript (ES6+)
-* Tampermonkey / Violentmonkey
-* DOM APIs: MutationObserver, TreeWalker, SessionStorage, Async Clipboard API
+## Installation & quick start
 
-## About Me
+There is nothing to install into your browser. The demo loads the userscripts as plain `<script>` tags and a small shim supplies the `GM_*` APIs they use — Tampermonkey is **not** required.
 
-I am a Compliance Operations Analyst currently based in Bucharest, Romania, focusing on KYC, AML, and Fraud workflows. As an Austrian citizen, I am actively seeking opportunities to relocate to Austria and join a local compliance or technical operations team. 
+### Option A — hosted demo (zero setup)
+
+Open **<https://elsacounteragent.github.io/KYCScripts/demo/>** in **Chrome or Edge** and click any scenario card.
+
+### Option B — run locally
+
+Requirements: a static file server (Node.js **or** Python — the demo has no build step and no runtime dependencies). Node.js 18+ is only needed if you also want to run the Playwright tests.
+
+```bash
+git clone https://github.com/ElsaCounteragent/KYCScripts.git
+cd KYCScripts
+
+node tools/serve.js          # zero-dependency server; or: python -m http.server 8080
+# open http://localhost:8080/demo/
+```
+
+Two things matter:
+
+- **Serve the repo root, not `demo/`** — the loader fetches the userscripts from the root, one level above the demo pages.
+- **Use port 8080** — the Playwright config and the scripts' localhost `@match` lines expect it.
+
+### Using the launcher
+
+- Each scenario card loads **only the scripts that scenario needs** (via `?scripts=…`), which avoids the hotkey collisions inherent to the original scripts.
+- **Click the page once** after it opens so hotkeys and clipboard access work.
+- The **HUD** on every page shows numbered steps, a live event log (wrapped `console.*`, every GM signal, every mock-CRM reaction) and a clipboard mirror of the last three writes — the techniques are visible, not invisible.
+- **Run one scenario tab at a time.** GM storage is global, exactly like Tampermonkey; two macro tabs will cross-talk on the shared `macro_signal` channel.
+- Two scenarios (Compliance level updater, ID extract & redirect) **close their own window**. The launcher opens them via `window.open`, so a brief flash followed by the window disappearing is the script *succeeding*.
+- The failures are deliberate and labelled: the CRM editor drops the first paste so you can watch the verify-and-retry loop fire, the false-positive sanctions fixture shows the context-window regex *refusing* to match, and latency sliders make the polling/network-idle waits observable.
+
+## The scripts
+
+✅ = covered by the automated Playwright suite · 🖱 = exercised manually via the launcher
+
+### Mock CRM (paste loops, signaling, portaled dropdowns, encapsulation)
+
+| Script | Trigger | What it demonstrates | Tests |
+| --- | --- | --- | --- |
+| [Verified Paste Loop & Save Slam.js](Verified%20Paste%20Loop%20%26%20Save%20Slam.js) | `Alt+V` | Builds a review template, submits the procedure, pastes into an editor that rejects programmatic writes (first paste dropped on purpose), verifies, retries, dismisses the async modal, saves & closes | ✅ |
+| [Cross-Frame Signal Relay.js](Cross-Frame%20Signal%20Relay.js) | `Alt+Q` / `Alt+A` | Hotkey fires in the top page; `GM_setValue` signals are broadcast into a same-origin iframe, which submits, pastes, verifies and saves on its own | 🖱 |
+| [Queue Transfer.js](Queue%20Transfer.js) | `Alt+Y` / `Alt+H` / `Alt+U` | Paste-and-verify transfer note, then drives a dropdown whose options are portaled to `<body>` using a global DOM search + full mouse-event sequence — and stops for the human's queue choice | ✅ |
+| [Compliance Note.js](Compliance%20Note.js) | `Alt+R` | Injected overlay that parses raw notes into a standardized template; the customer ID is scanned live from the page DOM, not hardcoded | ✅ |
+| [Context-Aware Sanctions Extraction & Template Generator.js](Context-Aware%20Sanctions%20Extraction%20%26%20Template%20Generator.js) | `Alt+G` | Terminal-style panel; extraction is restricted to a character window around the detected region, so distant keywords are ignored (false-positive control) | ✅ |
+| [Case router.js](Case%20router.js) | automatic | Polls the queue, scrolls fresh links into view and clicks them exactly once (data-attribute dedupe) while new cases arrive asynchronously | ✅ |
+| [Automated Account Restriction.js](Automated%20Account%20Restriction.js) | `Alt+V` | 12-step restriction workflow; a recursive deep search reaches notes inside an iframe and a checkbox inside open Shadow DOM; dependent options render only after prerequisites; ends by copying the reference ID | ✅ |
+
+### AngularJS 1.8 portal (real digest cycles, watchers, lifecycle)
+
+| Script | Trigger | What it demonstrates | Tests |
+| --- | --- | --- | --- |
+| [AngularJS Scope Bridge.js](AngularJS%20Scope%20Bridge.js) | `Alt+W` / `Alt+S` | Sets four cascading dropdowns through the real AngularJS scope (`$eval` + `$apply` + `ng-change`), polling until a genuine digest renders the dependent options | ✅ |
+| [Sanctions Autofill.js](Sanctions%20Autofill.js) | `Alt+E` | Reads the clipboard, extracts region/indication with the context-window engine, bridges the dropdowns, fills Subject + Description and copies the template | 🖱 |
+| [Automated Translation.js](Automated%20Translation.js) | `Alt+U` / `Alt+J` | Opens the modal, selects Native Speaker + language (German / Romanian), inserts the confirmation text and submits — only after Angular registers the model | ✅ |
+| [Context multi tool.js](Context%20multi%20tool.js) | `Ctrl+Q` | Context-aware decision tree: reads the selected requirement and answer type, then routes to the correct approval / rejection / no-action path | ✅ |
+| [Auto-Open Compliance Reviews.js](Auto-Open%20Compliance%20Reviews.js) | automatic | MutationObserver + `sessionStorage` dedupe opens each review once, surviving back-navigation and reloads (SPA-aware loop prevention) | 🖱 |
+| [Compliance level updater.js](Compliance%20level%20updater.js) | automatic · closes window | Attribute observer waits for the save button to enable, raises the tier, verifies the header text, then `window.close()` — with a reload recovery path | 🖱 |
+| [Element Auto-Clicker.js](Element%20Auto-Clicker.js) | automatic | Waits for an `ng-hide` action chip to un-hide (~2.5 s), clicks it exactly once, then disconnects the observer | 🖱 |
+| [Important text highlighter.js](Important%20text%20highlighter.js) | automatic | TreeWalker + debounced MutationObserver highlights risk keywords, including asynchronously injected notes, with proper `\b` word boundaries | ✅ |
+| [Transliterator.user.js](Transliterator.user.js) | `Alt+T` | Unicode NFD normalization of Turkish / Nordic / Polish characters to ASCII for legacy-system compatibility | 🖱 |
+| [Compliance Tag Automation.js](Compliance%20Tag%20Automation.js) | `Alt+C` | fetch/XHR instrumentation waits for true network idle across the page **and** its embedded session frame, then drives the rules modal and a portaled option | ✅ |
+
+### Backoffice (routing)
+
+| Script | Trigger | What it demonstrates | Tests |
+| --- | --- | --- | --- |
+| [ID extract and redirect.js](ID%20extract%20and%20redirect.js) | automatic · closes window | Regex-extracts the entity ID from a dirty URL (`?track&src#fragment`), opens the portal overview in a sized window, and closes the backoffice tab | 🖱 |
+
+## How the demo works
+
+- **`demo/loader.js`** injects the real repo-root userscripts as plain `<script>` tags, in order, selected by the `?scripts=` query parameter. No automation logic is rewritten or simplified for the demo.
+- **`demo/gm-shim.js`** (~110 lines) defines only what's missing: `GM_setClipboard`, `GM_setValue`, `GM_getValue`, `GM_addValueChangeListener`, `GM_addStyle`, `unsafeWindow`. The value-change channel is backed by `localStorage` + `storage` events, which propagate across same-origin tabs and frames the same way Tampermonkey's does.
+- **`demo/hud.js`** renders the step list, live event log and clipboard mirror on every page.
+- **`demo/fixtures.js`** holds the synthetic customers, regions and procedures; **`demo/sw.js`** is a service worker that adds realistic API latency so network-idle waits are observable.
+- The portal runs **real AngularJS 1.8.3** (CDN on first load; for offline use drop `angular.min.js` into `demo/portal/vendor/` — the boot chain tries the local copy first).
+
+## Testing
+
+The Playwright suite drives the real scripts against the mock environment in Chromium, with clipboard permissions granted and **video recorded for every run**.
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+The test config auto-starts `tools/serve.js` on `:8080` (or reuses a server you already have running), so no separate setup is needed.
+
+| Command | What it does |
+| --- | --- |
+| `npm run demo` | Start the static demo server on `:8080` |
+| `npm test` | Run the Playwright suite (headless) |
+| `npm run test:headed` | Run it with a visible browser |
+| `npm run record` | Single-worker run for clean video captures |
+| `node tools/verify_install.js` | Sanity-check that the tree is complete |
+
+Artifacts: videos land in `test-results/`, the HTML report in `playwright-report/` (`npx playwright show-report`), traces are retained on failure.
+
+Coverage: 12 specs currently automate 11 scripts (the Sanctions UI has a second spec for the false-positive control). The remaining 7 scenarios — Cross-Frame Signal Relay, Sanctions Autofill, Auto-Open Reviews, Compliance level updater, Element Auto-Clicker, ID extract & redirect, Transliterator — are walked manually via the launcher. Expectations, known limitations and planned work are tracked in [docs/STATUS.md](docs/STATUS.md).
+
+## Optional: real Tampermonkey mode
+
+Not needed for anything above — but if you want to see the scripts run under a real userscript manager against the local demo: run `npm run patch:matches` once (adds localhost `@match` lines), install the scripts in Tampermonkey, and open scenarios with `&scripts=none` to disable the demo's own injection (the HUD stays visible). Enable only the scripts a scenario needs: `Alt+V` is shared by two scripts and the macros share the `macro_signal` channel.
+
+## Deployment
+
+Pushing to `main` deploys the repo root to GitHub Pages via [`.github/workflows/pages.yml`](.github/workflows/pages.yml), which serves both the demo and the userscripts it loads. First-time setup: **Settings → Pages → Source: GitHub Actions**. The launcher is then available at `https://<user>.github.io/KYCScripts/demo/`.
+
+## Repository structure
+
+```
+KYCScripts/
+├── *.js / *.user.js            # the 18 sanitized userscripts (repo root = web root)
+├── demo/
+│   ├── index.html              # scenario launcher (18 cards)
+│   ├── loader.js               # injects the real userscripts as <script> tags
+│   ├── gm-shim.js              # GM_* polyfill (localStorage + storage events)
+│   ├── hud.js                  # steps, live event log, clipboard mirror
+│   ├── fixtures.js             # synthetic customers, regions, procedures
+│   ├── sw.js                   # service worker: API latency
+│   ├── crm/                    # mock CRM: paste-only editor, modals, iframes, Shadow DOM
+│   ├── portal/                 # real AngularJS 1.8.3 app: digests, cascades, watchers
+│   ├── backoffice/             # dirty-URL entry app
+│   └── api/                    # mock API payloads
+├── tests/
+│   └── demo.spec.js            # Playwright specs (12 flows, video on)
+├── tools/
+│   ├── serve.js                # zero-dependency static server (:8080)
+│   ├── verify_install.js       # tree integrity check
+│   └── add_demo_matches.py     # optional: localhost @match lines for Tampermonkey mode
+├── docs/
+│   └── STATUS.md               # expectations, limitations, remaining work
+├── .github/workflows/pages.yml # Pages deployment
+├── playwright.config.js
+├── package.json
+└── LICENSE                     # MIT
+```
+
+## Known limitations
+
+- **Chrome / Edge only** for the paste macros: they construct `new ClipboardEvent('paste', { clipboardData })`, which Firefox and Safari don't honour the same way. The AngularJS demos and the highlighter work more broadly.
+- **Clipboard reads need a gesture and permission** (e.g. Sanctions Autofill on `Alt+E`): click the page first and accept the prompt; the original script has a `prompt()` fallback if you deny it.
+- **AngularJS loads from CDN on first run.** For offline use, vendor `angular.min.js` (1.8.3) into `demo/portal/vendor/`.
+- **One scenario tab at a time** — GM storage is global, exactly like Tampermonkey.
+- **Hotkey collisions are inherent to the original scripts** (`Alt+V`, `Alt+U` are each bound twice). The demo resolves this by loading only the scripts a scenario needs.
+
+## Tech stack
+
+- JavaScript (ES6+) userscripts — no build step, no runtime dependencies
+- DOM APIs: MutationObserver, TreeWalker, ClipboardEvent/DataTransfer, sessionStorage, Async Clipboard API, Unicode NFD normalization
+- AngularJS 1.8.3 (the demo portal runs real digest cycles)
+- GM_* shim over `localStorage` + `storage` events; service worker for network shaping
+- Node.js zero-dependency static server; Playwright (Chromium, video + traces)
+- GitHub Actions → GitHub Pages; Python helper for the optional Tampermonkey mode
+
+## About me
+
+I am a Compliance Operations Analyst currently based in Bucharest, Romania, focusing on KYC, AML, and Fraud workflows. As an Austrian citizen, I am actively seeking opportunities to relocate to Austria and join a local compliance or technical operations team.
 
 I bridge the gap between daily operational requirements and technical automation by writing practical scripts that reduce manual friction in review queues, and I am always looking to improve how compliance teams interact with their tools.
 
-LinkedIn: https://www.linkedin.com/in/maxim-kolosov-92b526406/
+LinkedIn: <https://www.linkedin.com/in/maxim-kolosov-92b526406/>
+
+## License
+
+[MIT](LICENSE)
