@@ -1,9 +1,2 @@
-node_modules/
-test-results/
-playwright-report/
-blob-report/
-playwright/.cache/
-.DS_Store
-Thumbs.db
-*.log
-.env
+*.tmp
+demo/portal/vendor/
