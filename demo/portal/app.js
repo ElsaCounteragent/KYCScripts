@@ -6,6 +6,14 @@
   'use strict';
   var app = angular.module('portalApp', []);
 
+  app.config(['$locationProvider', function ($locationProvider) {
+    // The manual hash router below owns all routing. An empty hashPrefix keeps
+    // Angular from rewriting '#/x' into '#!/x' when the userscripts assign
+    // location.hash directly (its $location watch would otherwise mangle the
+    // route into '#!#%2Fx' and bounce every scenario back to overview).
+    $locationProvider.hashPrefix('');
+  }]);
+
   app.controller('PortalCtrl', ['$scope', '$timeout', function ($scope, $timeout) {
     var ctrl = this;
     var params = window.__portalParams || new URLSearchParams(location.search);
@@ -307,8 +315,17 @@
     });
 
     /* ---------- manual hash router ---------- */
+    function normalizeHash() {
+      // Angular's default hashPrefix ('!') rewrites '#/x' to '#!/x' and can
+      // percent-encode the path on its own location sync. Strip prefixes and
+      // decode so the manual router always sees a canonical '#/...' string.
+      var h = location.hash || '';
+      try { h = decodeURIComponent(h); } catch (e) { /* leave as-is */ }
+      h = h.replace(/^#!+/, '#').replace(/^#+/, '#');
+      return h;
+    }
     function parseHash() {
-      var h = location.hash || '', m;
+      var h = normalizeHash(), m;
       m = h.match(/^#\/compliance\/profile\/(\d+)\/(notes|translation|requirements|signals)/);
       if (m) { return { id: m[1], tab: m[2] }; }
       m = h.match(/^#\/profile\/(\d+)\/(overview|GeneralInfo)/);
