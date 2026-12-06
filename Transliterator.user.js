@@ -4,7 +4,7 @@
 // @version      1.1
 // @description  Prompts for text, normalizes international characters (e.g., Turkish, Nordic) to ASCII, and copies to clipboard for legacy system compatibility.
 // @author       Sanitized Portfolio Version
-// @match        https://internal-portal.company.local/*
+// @match        https://portal.example.test/*
 // @match        *://localhost:8080/*
 // @match        *://127.0.0.1:8080/*
 // @grant        GM_setClipboard

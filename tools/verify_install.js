@@ -105,7 +105,7 @@ if (has('Important text highlighter.js')) {
 if (has('ID extract and redirect.js')) {
   const s = read('ID extract and redirect.js');
   if (s.indexOf('../portal/index.html') !== -1) { ok('redirector: portal base URL points at the demo'); }
-  else { bad('redirector: still points at internal-portal.company.local'); }
+  else { bad('redirector: still points at the old internal host'); }
 }
 
 section('5. Boot chains and wiring');

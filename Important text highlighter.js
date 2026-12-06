@@ -4,7 +4,7 @@
 // @version      1.1
 // @description  Continuously monitors and highlights critical compliance risk flags using a TreeWalker and debounced MutationObservers to prevent UI lag.
 // @author       Sanitized Portfolio Version
-// @match        https://internal-portal.company.local/*
+// @match        https://portal.example.test/*
 // @match        *://localhost:8080/*
 // @match        *://127.0.0.1:8080/*
 // @grant        none

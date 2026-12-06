@@ -4,7 +4,7 @@
 // @version      2.1
 // @description  Monitors SPA navigation, precisely extracts entity IDs ignoring query parameters, and forces a new window in a secondary internal portal.
 // @author       Sanitized Portfolio Version
-// @match        https://internal-backoffice.company.local/*
+// @match        https://backoffice.example.test/*
 // @match        *://localhost:8080/*
 // @match        *://127.0.0.1:8080/*
 // @grant        window.close

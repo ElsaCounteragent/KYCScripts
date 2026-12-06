@@ -3,7 +3,7 @@
 // @namespace    http://tampermonkey.net/
 // @version      10.0
 // @description  Full Automation: Auto-Submit, Verified Paste Loop, Ghost Delete, Cross-Frame Signaling & Save/Close Slam
-// @match        https://internal-crm.company.local/*
+// @match        https://crm.example.test/*
 // @match        *://localhost:8080/*
 // @match        *://127.0.0.1:8080/*
 // @grant        GM_setClipboard

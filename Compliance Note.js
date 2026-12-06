@@ -4,7 +4,7 @@
 // @version      2.0
 // @description  Injects a custom UI overlay to parse, clean, and synthesize multi-lingual compliance templates on the fly.
 // @author       Sanitized Portfolio Version
-// @match        https://internal-crm.company.local/*
+// @match        https://crm.example.test/*
 // @match        *://localhost:8080/*
 // @match        *://127.0.0.1:8080/*
 // @grant        GM_setClipboard

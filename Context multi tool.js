@@ -4,7 +4,7 @@
 // @version      1.7
 // @description  Automatically handles various compliance reviews (Identity Mismatches, Proof of Residence, Biometrics) by reading DOM state and triggering framework-specific model updates.
 // @author       Sanitized Portfolio Version
-// @match        *://internal-crm.company.local/*
+// @match        *://crm.example.test/*
 // @match        *://localhost:8080/*
 // @match        *://127.0.0.1:8080/*
 // @grant        none

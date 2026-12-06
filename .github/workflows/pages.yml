@@ -25,6 +25,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          # Upload only the demo directory (self-contained: pages, scripts, vendored AngularJS).
+          path: 'demo'
       - id: deployment
         uses: actions/deploy-pages@v4

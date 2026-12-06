@@ -4,7 +4,7 @@
 // @version      2.0
 // @description  Extracts sanctions indications contextually using a localized regex context-window to prevent false positives. Generates multi-lingual compliance templates.
 // @author       Sanitized Portfolio Version
-// @match        https://internal-crm.company.local/*
+// @match        https://crm.example.test/*
 // @match        *://localhost:8080/*
 // @match        *://127.0.0.1:8080/*
 // @grant        GM_addStyle

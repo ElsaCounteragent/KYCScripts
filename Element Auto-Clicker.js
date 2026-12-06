@@ -4,7 +4,7 @@
 // @version      1.0
 // @description  Watches for dynamic UI elements injected by SPA frameworks and triggers actions based on framework-specific visibility classes.
 // @author       Sanitized Portfolio Version
-// @match        https://internal-portal.company.local/*
+// @match        https://portal.example.test/*
 // @match        *://localhost:8080/*
 // @match        *://127.0.0.1:8080/*
 // @grant        none
