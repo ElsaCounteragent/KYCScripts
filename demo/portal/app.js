@@ -106,17 +106,27 @@
       ctrl.note = { dept: 1, team: null, type: null, category: null, disposition: null, subjectText: '', description: '', notified: false };
       ctrl.teams = withPh(TEAMS[1]); ctrl.types = []; ctrl.categories = []; ctrl.dispositions = [];
     }
+    // Idempotent cascade: ng-change also fires when a script (or the scope bridge)
+    // re-assigns the same model value. Only reset downstream state on a *real*
+    // change so an already-selected downstream option is not wiped mid-run.
+    var lastDept = 1, lastTeam = null, lastCategory = null;
     ctrl.onDeptChange = function () {
+      if (ctrl.note.dept === lastDept && ctrl.teams.length) { return; }
+      lastDept = ctrl.note.dept; lastTeam = null; lastCategory = null;
       ctrl.note.team = null; ctrl.note.type = null; ctrl.note.category = null; ctrl.note.disposition = null;
       ctrl.teams = []; ctrl.types = []; ctrl.categories = []; ctrl.dispositions = [];
       later(function () { ctrl.teams = withPh(TEAMS[ctrl.note.dept]); });
     };
     ctrl.onTeamChange = function () {
+      if (ctrl.note.team === lastTeam && ctrl.types.length) { return; }
+      lastTeam = ctrl.note.team; lastCategory = null;
       ctrl.note.type = null; ctrl.note.category = null; ctrl.note.disposition = null;
       ctrl.types = []; ctrl.categories = []; ctrl.dispositions = [];
       later(function () { ctrl.types = withPh(TYPES); ctrl.categories = withPh(CATEGORIES); });
     };
     ctrl.onCategoryChange = function () {
+      if (ctrl.note.category === lastCategory && ctrl.dispositions.length) { return; }
+      lastCategory = ctrl.note.category;
       ctrl.note.disposition = null; ctrl.dispositions = [];
       later(function () { ctrl.dispositions = withPh(DISPOSITIONS[ctrl.note.category]); });
     };

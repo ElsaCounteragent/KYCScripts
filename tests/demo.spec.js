@@ -84,7 +84,9 @@ test('Scope Bridge advances the digest-gated cascade', async ({ page }) => {
   await expect(page.locator('select[ng-model="ctrl.note.team"]')).toHaveValue('number:11');
   await expect(page.locator('select[ng-model="ctrl.note.category"]')).toHaveValue('number:51');
   await expect(page.locator('select[ng-model="ctrl.note.disposition"]')).toHaveValue('number:61');
-  await expect(page.locator('#description-field')).toContainText('555123');
+  // The bridge writes the textarea's DOM value directly; assert on the live
+  // value (Angular's ng-model reads it back on the next digest).
+  await expect.poll(async () => page.locator('#description-field').inputValue()).toContain('555123');
 });
 
 test('Automated Translation submits only after the model registers', async ({ page }) => {
