@@ -6,6 +6,14 @@
   'use strict';
   var app = angular.module('portalApp', []);
 
+  app.config(['$locationProvider', function ($locationProvider) {
+    // The manual hash router below owns all routing. An empty hashPrefix keeps
+    // Angular from rewriting '#/x' into '#!/x' when the userscripts assign
+    // location.hash directly (its $location watch would otherwise mangle the
+    // route into '#!#%2Fx' and bounce every scenario back to overview).
+    $locationProvider.hashPrefix('');
+  }]);
+
   app.controller('PortalCtrl', ['$scope', '$timeout', function ($scope, $timeout) {
     var ctrl = this;
     var params = window.__portalParams || new URLSearchParams(location.search);
@@ -98,17 +106,27 @@
       ctrl.note = { dept: 1, team: null, type: null, category: null, disposition: null, subjectText: '', description: '', notified: false };
       ctrl.teams = withPh(TEAMS[1]); ctrl.types = []; ctrl.categories = []; ctrl.dispositions = [];
     }
+    // Idempotent cascade: ng-change also fires when a script (or the scope bridge)
+    // re-assigns the same model value. Only reset downstream state on a *real*
+    // change so an already-selected downstream option is not wiped mid-run.
+    var lastDept = 1, lastTeam = null, lastCategory = null;
     ctrl.onDeptChange = function () {
+      if (ctrl.note.dept === lastDept && ctrl.teams.length) { return; }
+      lastDept = ctrl.note.dept; lastTeam = null; lastCategory = null;
       ctrl.note.team = null; ctrl.note.type = null; ctrl.note.category = null; ctrl.note.disposition = null;
       ctrl.teams = []; ctrl.types = []; ctrl.categories = []; ctrl.dispositions = [];
       later(function () { ctrl.teams = withPh(TEAMS[ctrl.note.dept]); });
     };
     ctrl.onTeamChange = function () {
+      if (ctrl.note.team === lastTeam && ctrl.types.length) { return; }
+      lastTeam = ctrl.note.team; lastCategory = null;
       ctrl.note.type = null; ctrl.note.category = null; ctrl.note.disposition = null;
       ctrl.types = []; ctrl.categories = []; ctrl.dispositions = [];
       later(function () { ctrl.types = withPh(TYPES); ctrl.categories = withPh(CATEGORIES); });
     };
     ctrl.onCategoryChange = function () {
+      if (ctrl.note.category === lastCategory && ctrl.dispositions.length) { return; }
+      lastCategory = ctrl.note.category;
       ctrl.note.disposition = null; ctrl.dispositions = [];
       later(function () { ctrl.dispositions = withPh(DISPOSITIONS[ctrl.note.category]); });
     };
@@ -307,8 +325,17 @@
     });
 
     /* ---------- manual hash router ---------- */
+    function normalizeHash() {
+      // Angular's default hashPrefix ('!') rewrites '#/x' to '#!/x' and can
+      // percent-encode the path on its own location sync. Strip prefixes and
+      // decode so the manual router always sees a canonical '#/...' string.
+      var h = location.hash || '';
+      try { h = decodeURIComponent(h); } catch (e) { /* leave as-is */ }
+      h = h.replace(/^#!+/, '#').replace(/^#+/, '#');
+      return h;
+    }
     function parseHash() {
-      var h = location.hash || '', m;
+      var h = normalizeHash(), m;
       m = h.match(/^#\/compliance\/profile\/(\d+)\/(notes|translation|requirements|signals)/);
       if (m) { return { id: m[1], tab: m[2] }; }
       m = h.match(/^#\/profile\/(\d+)\/(overview|GeneralInfo)/);

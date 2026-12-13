@@ -44,8 +44,10 @@
     s.id = 'hud-css';
     s.textContent = [
       '#demo-hud{position:fixed;top:12px;right:12px;width:340px;max-height:92vh;z-index:7000;',
+      'pointer-events:none;',
       'background:#0d1420;border:1px solid #3b4a63;border-radius:10px;color:#c9d6ea;',
       'font:12px/1.45 system-ui,sans-serif;display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(0,0,0,.5)}',
+      '#demo-hud .hud-head,#demo-hud .hud-body{pointer-events:auto}',
       '.hud-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;',
       'border-bottom:1px solid #3b4a63;font-weight:600;color:#8fd3ff}',
       '.hud-body{padding:10px;overflow-y:auto}',
