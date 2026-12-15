@@ -276,6 +276,10 @@ angular.module('portalApp').run(['$templateCache', function ($templateCache) {
   </div>
 </div>`);
 
+  // NOTE: the old ctrl-bound 'tpl-general' block was removed here. The general tab is
+  // rendered by general.js's self-contained <general-panel> directive, which overrides
+  // this template key at bootstrap (app.js's ctrl.general / ctrl.rules leftovers and
+  // this markup survived from pass 3 and were deleted as dead code).
   $templateCache.put('tpl-general', `
 <div class="page-head">
   <div>

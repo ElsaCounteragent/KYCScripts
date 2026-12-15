@@ -41,7 +41,6 @@
     ctrl.subReasons = [PH, { id: 112, name: 'Invalid answer' }, { id: 113, name: 'Duplicate entry' }, { id: 114, name: 'Customer unreachable' }];
     ctrl.reviewStatuses = [PH, { id: 3, name: 'Approved' }, { id: 4, name: 'Rejected' }, { id: 5, name: 'Further action required' }];
     ctrl.langs = [{ id: '98', name: 'German (DE)' }, { id: '77', name: 'Romanian (RO)' }, { id: '45', name: 'French (FR)' }];
-    ctrl.ruleReasons = ['Periodic review', 'Sanctions re-screen', 'Document expiry', 'Adverse media'];
     var ANSWERS = {
       typo: 'Customer stated it was a mistake during registration (typo in the ID number).',
       newid: 'Customer provided a new ID with a different number after renewal.',
@@ -54,8 +53,6 @@
       ctrl.profile = { id: ctrl.route.id, name: 'Test Personsson', login: 'cust_' + ctrl.route.id,
         tier: 'Tier-1', status: 'Approved', country: 'Romania', since: '2024-03-11',
         flags: ['SANCTIONS FLAG', 'PENDING MANUAL REVIEW'] };
-      ctrl.general = { fullName: 'Test Personsson', dob: '1990-02-14', country: 'Romania',
-        address: 'Str. Exemplu 12, Bucharest', email: 'test.personsson@example.invalid' };
       ctrl.notes = [
         { id: 'N-1042', subject: 'Third-Party Vendor Verified', disposition: 'Approved', ts: '09:41',
           body: '900123\n\nReview context: < STANDARD ACCOUNT REVIEW >\nReview outcome: Approved.' },
@@ -74,10 +71,6 @@
         { id: 'R-04', name: 'Government Issued Photo ID', kind: 'standard', priority: 'High', priorityRank: 1, status: 'Open', reviews: [] },
         { id: 'R-05', name: 'Proof of Name Change', kind: 'standard', priority: 'Low', priorityRank: 3, status: 'Open', reviews: [] },
         { id: 'R-06', name: 'Reason for name mismatch', kind: 'questionnaire', priority: 'Medium', priorityRank: 2, status: 'Open', reviews: [] }
-      ];
-      ctrl.rules = [
-        { id: 'CR-201', app: 'Standard Review', reason: 'Periodic review', ts: '07:55' },
-        { id: 'CR-202', app: 'Enhanced Review', reason: 'Sanctions re-screen', ts: '07:58' }
       ];
       ctrl.activity = [
         { t: '09:41', msg: 'Note N-1042 saved — documents approved' },
@@ -218,44 +211,12 @@
       toast('Review recorded: ' + name);
     };
 
-    /* ---------- overview: tier + review items ---------- */
-    ctrl.tierModal = { open: false }; ctrl.tierDraft = null;
-    ctrl.openTier = function () { ctrl.tierDraft = ctrl.profile.tier; ctrl.tierModal.open = true; };
-    ctrl.closeTier = function () { ctrl.tierModal.open = false; };
-    ctrl.saveTier = function () {
-      ctrl.profile.tier = ctrl.tierDraft; ctrl.tierModal.open = false;
-      logActivity('Compliance tier updated → ' + ctrl.profile.tier);
-      toast('Compliance tier updated: ' + ctrl.profile.tier);
-      if (ctrl.bench.reloadSave) { location.reload(); }
-    };
+    /* ---------- overview: review items ---------- */
     ctrl.runWorkflow = function () { toast('Compliance workflow resumed'); logActivity('Workflow action triggered'); };
     ctrl.openReview = function (item) {
       location.hash = '#/compliance/profile/' + ctrl.profile.id + '/' + item.tab;
     };
     ctrl.paymentMethods = function () { toast('Payment methods panel opened'); };
-
-    /* ---------- general info + compliance rules ---------- */
-    ctrl.editingGeneral = false;
-    ctrl.saveGeneral = function () { ctrl.editingGeneral = false; toast('General info saved'); logActivity('General info updated'); };
-    ctrl.rulesModal = { open: false };
-    ctrl.ruleForm = { appId: null, reason: '' };
-    ctrl.reasonOverlay = false;
-    ctrl.openRules = function () { ctrl.ruleForm = { appId: null, reason: '' }; ctrl.reasonOverlay = false; ctrl.rulesModal.open = true; };
-    ctrl.closeRules = function () { ctrl.rulesModal.open = false; ctrl.reasonOverlay = false; };
-    ctrl.pickReason = function (r) { ctrl.ruleForm.reason = r; ctrl.reasonOverlay = false; };
-    ctrl.saveRule = function () {
-      if (!ctrl.ruleForm.appId || !ctrl.ruleForm.reason) { toast('Pick an application and a reason', 'warn'); return; }
-      var app = { '1': 'Standard Review', '2': 'Enhanced Review', '3': 'Periodic Review' }[ctrl.ruleForm.appId] || 'Review';
-      ctrl.rules.unshift({ id: 'CR-' + (203 + ctrl.rules.length), app: app, reason: ctrl.ruleForm.reason, ts: now() });
-      ctrl.closeRules();
-      logActivity('Compliance rule added — ' + ctrl.ruleForm.reason);
-      toast('Compliance rule saved');
-    };
-    ctrl.removeRule = function (r) {
-      var i = ctrl.rules.indexOf(r);
-      ctrl.rules.splice(i, 1);
-      toast('Rule ' + r.id + ' removed', 'warn', function () { ctrl.rules.splice(i, 0, r); });
-    };
 
     /* ---------- risk signals: live async injection ---------- */
     ctrl.autoInject = true;
@@ -311,7 +272,7 @@
     ctrl.resetState = function () {
       seed(); resetNote();
       ctrl.selectedReq = null; ctrl.qEdit = false;
-      ctrl.translationModal.open = false; ctrl.reviewModal.open = false; ctrl.tierModal.open = false; ctrl.rulesModal.open = false;
+      ctrl.translationModal.open = false; ctrl.reviewModal.open = false;
       ctrl.activeDoc = ctrl.documents[0];
       toast('Profile state reseeded');
     };
