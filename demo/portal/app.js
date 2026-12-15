@@ -211,7 +211,19 @@
       toast('Review recorded: ' + name);
     };
 
-    /* ---------- overview: review items ---------- */
+    /* ---------- overview: tier + review items ---------- */
+    // NOTE: the tier-modal helpers below are LIVE code, not dead leftovers: tpl-overview
+    // renders the edit-compliance-level window and the Compliance level updater scenario
+    // depends on it. (The earlier STATUS.md "dead code" list was wrong about these.)
+    ctrl.tierModal = { open: false }; ctrl.tierDraft = null;
+    ctrl.openTier = function () { ctrl.tierDraft = ctrl.profile.tier; ctrl.tierModal.open = true; };
+    ctrl.closeTier = function () { ctrl.tierModal.open = false; };
+    ctrl.saveTier = function () {
+      ctrl.profile.tier = ctrl.tierDraft; ctrl.tierModal.open = false;
+      logActivity('Compliance tier updated → ' + ctrl.profile.tier);
+      toast('Compliance tier updated: ' + ctrl.profile.tier);
+      if (ctrl.bench.reloadSave) { location.reload(); }
+    };
     ctrl.runWorkflow = function () { toast('Compliance workflow resumed'); logActivity('Workflow action triggered'); };
     ctrl.openReview = function (item) {
       location.hash = '#/compliance/profile/' + ctrl.profile.id + '/' + item.tab;
@@ -272,7 +284,7 @@
     ctrl.resetState = function () {
       seed(); resetNote();
       ctrl.selectedReq = null; ctrl.qEdit = false;
-      ctrl.translationModal.open = false; ctrl.reviewModal.open = false;
+      ctrl.translationModal.open = false; ctrl.reviewModal.open = false; ctrl.tierModal.open = false;
       ctrl.activeDoc = ctrl.documents[0];
       toast('Profile state reseeded');
     };
