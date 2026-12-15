@@ -75,7 +75,7 @@ employer identifiers, no client data, no real screening logic.
 - **AngularJS is vendored** at `demo/portal/vendor/angular.min.js` (1.8.3); the boot chain loads the local copy first, so the demo works fully offline and the Pages build has no third-party runtime dependency.
 
 ### Should do soon
-1. **Walk the 18-row smoke table by hand.** The automated suite covers 12 flows across 11 scripts; the other 7 scenarios (Cross-Frame Signal Relay, Sanctions Autofill, Auto-Open Reviews, Compliance level updater, Element Auto-Clicker, ID extract & redirect, Transliterator) are manual-only for now.
+1. **Walk the 18-row smoke table by hand.** The checklist lives in [docs/INTEGRATION.md](INTEGRATION.md) — apply procedure plus one row per scenario with exact steps, expected result and empty pass/fail + date columns. The automated suite covers 12 flows across 11 scripts; the other 7 scenarios (Cross-Frame Signal Relay, Sanctions Autofill, Auto-Open Reviews, Compliance level updater, Element Auto-Clicker, ID extract & redirect, Transliterator) are manual-only for now.
 2. **Extend the suite to all 18.** The seven manual-only scenarios need specs. Auto-Open and the level updater need popup handling (`context.waitForEvent('page')`); Cross-Frame needs frame locators; Transliterator needs a dialog handler plus a clipboard read assertion.
 3. **Record demo clips.** `npm test` already writes WebM to `test-results/` (also attached to each CI run). Convert the good takes to GIF or MP4 into `docs/media/` and embed one per script in the README table. This is the single highest-value remaining item for a portfolio repo — a recruiter should see the technique in two seconds without running anything.
 4. **Delete the dead controller code** listed under Known limitations.
