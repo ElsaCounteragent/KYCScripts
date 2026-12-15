@@ -51,59 +51,39 @@ employer identifiers, no client data, no real screening logic.
 - **Clipboard read needs a gesture and permission.** Sanctions Autofill reads the clipboard on
   Alt+E. Click the page first and accept the permission prompt. There is a `prompt()` fallback in
   the original script if you deny it.
-- **AngularJS loads from CDN on first run.** Offline or air-gapped: drop `angular.min.js` (1.8.3)
-  into `demo/portal/vendor/`. The boot chain tries the local copy first.
+- **AngularJS is vendored** (`demo/portal/vendor/angular.min.js`, 1.8.3) and loaded first, so the
+  demo runs fully offline; the CDN entries in the boot chain are only a fallback.
 - **One scenario tab at a time.** GM storage is global, exactly like Tampermonkey. Two macro tabs
   will cross-talk on `macro_signal`.
 - **Hotkey collisions are inherent to the original scripts.** Alt+V is bound by both Verified Paste Loop & Save Slam and
   Automated Account Restriction; Alt+U by both Automated Translation and Queue Transfer. The demo
   resolves this by loading only the scripts a scenario needs. Real Tampermonkey users must do the
   same manually.
-- **The Playwright suite has not been executed.** It was written and desk-checked against the exact
-  selectors and timings in each script, but no browser was available in the authoring environment.
-  Treat the first local run as the real verification.
+- **The suite is green in CI.** `.github/workflows/test.yml` runs `verify_install.js` and the full
+  Playwright suite on every push and pull request; the latest run (Dec 13) passed. If a spec ever
+  fails locally, raise `expect.timeout` in `playwright.config.js` before changing assertions —
+  CI machines are slower than a laptop.
 - **Dead code in `portal/app.js`.** `ctrl.general`, `ctrl.rules`, `ctrl.openRules`, `ctrl.saveRule`,
   `ctrl.removeRule` and the tier-modal helpers survive from pass 3 but the general tab now renders
   `general.js`'s own panel. Harmless, worth deleting in a cleanup pass.
 
 ## What remains
 
-### Must do before merging
-1. **Run `node tools/verify_install.js`** and resolve every `✗`.
-2. **Run `npm test` locally.** Expect to tune a timeout or a selector on first run — the suite drives
-   real asynchronous scripts and CI machines are slower than a laptop. Raise `expect.timeout` in
-   `playwright.config.js` before changing assertions.
-3. **Walk the 18-row smoke table** in `INTEGRATION.md` §5 by hand. The automated suite covers 12
-   flows; the other six (Cross-Frame, Sanctions Autofill, Auto-Open, level updater, Element
-   Auto-Clicker, Transliterator) are manual-only for now.
-4. **Enable Pages** in repo settings, otherwise the workflow fails on first push.
+### Done since the last status pass
+- **CI exists and is green.** `.github/workflows/test.yml` runs `node tools/verify_install.js` and the full Playwright suite on every push to `main` and every pull request; the tests ran green in CI on Dec 13, with the HTML report and videos uploaded as artifacts.
+- **GitHub Pages is enabled** (Source: GitHub Actions) and the site deploys via `.github/workflows/pages.yml`.
+- **AngularJS is vendored** at `demo/portal/vendor/angular.min.js` (1.8.3); the boot chain loads the local copy first, so the demo works fully offline and the Pages build has no third-party runtime dependency.
 
 ### Should do soon
-5. **Extend the suite to all 18.** The six manual-only scenarios need specs. Auto-Open and the level
-   updater need popup handling (`context.waitForEvent('page')`); Cross-Frame needs frame locators;
-   Transliterator needs a dialog handler plus a clipboard read assertion.
-6. **Record demo clips.** `npm test` already writes WebM to `test-results/`. Convert the good takes
-   to GIF or MP4 into `docs/media/` and embed one per script in the README table. This is the single
-   highest-value remaining item for a portfolio repo — a recruiter should see the technique in two
-   seconds without running anything.
-7. **Vendor AngularJS** so the demo is fully offline and the Pages build has no third-party dependency.
-8. **Delete the dead controller code** listed under Known limitations.
+1. **Walk the 18-row smoke table by hand.** The automated suite covers 12 flows across 11 scripts; the other 7 scenarios (Cross-Frame Signal Relay, Sanctions Autofill, Auto-Open Reviews, Compliance level updater, Element Auto-Clicker, ID extract & redirect, Transliterator) are manual-only for now.
+2. **Extend the suite to all 18.** The seven manual-only scenarios need specs. Auto-Open and the level updater need popup handling (`context.waitForEvent('page')`); Cross-Frame needs frame locators; Transliterator needs a dialog handler plus a clipboard read assertion.
+3. **Record demo clips.** `npm test` already writes WebM to `test-results/` (also attached to each CI run). Convert the good takes to GIF or MP4 into `docs/media/` and embed one per script in the README table. This is the single highest-value remaining item for a portfolio repo — a recruiter should see the technique in two seconds without running anything.
+4. **Delete the dead controller code** listed under Known limitations.
 
 ### Nice to have
-9. **CI job for the suite.** A second workflow running `npm ci && npx playwright install --with-deps
-   chromium && npm test` on pull requests, uploading the HTML report as an artifact. The Pages
-   workflow only deploys; nothing currently gates a merge on green tests.
-10. **Shared-library refactor.** `querySelectorAllDeep`, the legacy event bridge, the paste-verify
-    loop and the portaled-dropdown handler are duplicated across several scripts. Extracting them
-    into `src/lib/` with a build step that inlines them into standalone `dist/*.user.js` would show
-    structural engineering skill — but it changes the scripts, so it should be a separate,
-    clearly-labelled branch, not part of this demo work.
-11. **A `?scripts=none` guard in the launcher UI** — a toggle that flips every card into
-    Tampermonkey mode instead of requiring a hand-edited query string.
-12. **Firefox support** would require a paste-path fallback in the mock editor that accepts
-    `execCommand('insertText')` when `clipboardData` is unavailable. That changes the mock, not the
-    scripts, so it is safe — but it weakens the "restrictive editor" story, so it should be an
-    explicit opt-in flag.
+5. **Shared-library refactor.** `querySelectorAllDeep`, the legacy event bridge, the paste-verify loop and the portaled-dropdown handler are duplicated across several scripts. Extracting them into `src/lib/` with a build step that inlines them into standalone `dist/*.user.js` would show structural engineering skill — but it changes the scripts, so it should be a separate, clearly-labelled branch, not part of this demo work.
+6. **A `?scripts=none` guard in the launcher UI** — a toggle that flips every card into Tampermonkey mode instead of requiring a hand-edited query string.
+7. **Firefox support** would require a paste-path fallback in the mock editor that accepts `execCommand('insertText')` when `clipboardData` is unavailable. That changes the mock, not the scripts, so it is safe — but it weakens the "restrictive editor" story, so it should be an explicit opt-in flag.
 
 ## Definition of done
 

@@ -25,7 +25,7 @@ All 18 scripts are wired to a runnable scenario in the launcher. 11 of them are 
 - **Human-in-the-loop:** nothing here makes compliance decisions, approves accounts, or bypasses security controls. The scripts reduce manual clicking and copy-pasting; Queue Transfer, for example, deliberately stops and leaves the final queue choice to the human.
 - **Sanitized code:** no employer URLs, internal DOM selectors, client data, or real screening logic remain.
 - **Synthetic data only:** `Test Personsson`, `cust_9001xx`, `REGION A–F`, `PROCEDURE_01/A/B/C`.
-- **Local execution:** everything runs in the browser against static files. No data is stored externally, exfiltrated, or sent to third-party servers (the only external request is the AngularJS CDN bundle, which can be vendored for offline use).
+- **Local execution:** everything runs in the browser against static files. No data is stored externally, exfiltrated, or sent to third-party servers (AngularJS is vendored at `demo/portal/vendor/angular.min.js`, so the demo makes no external requests at all).
 
 ## Installation & quick start
 
@@ -104,7 +104,7 @@ Two things matter:
 - **`demo/gm-shim.js`** (~110 lines) defines only what's missing: `GM_setClipboard`, `GM_setValue`, `GM_getValue`, `GM_addValueChangeListener`, `GM_addStyle`, `unsafeWindow`. The value-change channel is backed by `localStorage` + `storage` events, which propagate across same-origin tabs and frames the same way Tampermonkey's does.
 - **`demo/hud.js`** renders the step list, live event log and clipboard mirror on every page.
 - **`demo/fixtures.js`** holds the synthetic customers, regions and procedures; **`demo/sw.js`** is a service worker that adds realistic API latency so network-idle waits are observable.
-- The portal runs **real AngularJS 1.8.3** (CDN on first load; for offline use drop `angular.min.js` into `demo/portal/vendor/` — the boot chain tries the local copy first).
+- The portal runs **real AngularJS 1.8.3**, vendored at `demo/portal/vendor/angular.min.js` — the boot chain loads the local copy first, so the demo works fully offline (the CDN is only a fallback).
 
 ## Testing
 
@@ -129,6 +129,8 @@ The test config auto-starts `tools/serve.js` on `:8080` (or reuses a server you 
 Artifacts: videos land in `test-results/`, the HTML report in `playwright-report/` (`npx playwright show-report`), traces are retained on failure.
 
 Coverage: 12 specs currently automate 11 scripts (the Sanctions UI has a second spec for the false-positive control). The remaining 7 scenarios — Cross-Frame Signal Relay, Sanctions Autofill, Auto-Open Reviews, Compliance level updater, Element Auto-Clicker, ID extract & redirect, Transliterator — are walked manually via the launcher. Expectations, known limitations and planned work are tracked in [docs/STATUS.md](docs/STATUS.md).
+
+**CI:** every push to `main` and every pull request runs `node tools/verify_install.js` followed by the full Playwright suite (Chromium) via [`.github/workflows/test.yml`](.github/workflows/test.yml), uploading the HTML report and videos as artifacts.
 
 ## Optional: real Tampermonkey mode
 
@@ -172,7 +174,7 @@ KYCScripts/
 
 - **Chrome / Edge only** for the paste macros: they construct `new ClipboardEvent('paste', { clipboardData })`, which Firefox and Safari don't honour the same way. The AngularJS demos and the highlighter work more broadly.
 - **Clipboard reads need a gesture and permission** (e.g. Sanctions Autofill on `Alt+E`): click the page first and accept the prompt; the original script has a `prompt()` fallback if you deny it.
-- **AngularJS loads from CDN on first run.** For offline use, vendor `angular.min.js` (1.8.3) into `demo/portal/vendor/`.
+- **AngularJS is vendored** (`demo/portal/vendor/angular.min.js`, 1.8.3) and loaded first, so the demo runs fully offline; the CDN entries in the boot chain are only a fallback.
 - **One scenario tab at a time** — GM storage is global, exactly like Tampermonkey.
 - **Hotkey collisions are inherent to the original scripts** (`Alt+V`, `Alt+U` are each bound twice). The demo resolves this by loading only the scripts a scenario needs.
 
@@ -196,4 +198,3 @@ LinkedIn: <https://www.linkedin.com/in/maxim-kolosov-92b526406/>
 ## License
 
 [MIT](LICENSE)
-removed a bug
