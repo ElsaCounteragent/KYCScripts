@@ -129,3 +129,54 @@ test('Account Restriction pierces Shadow DOM and iframe, then copies the referen
   await expect(page.locator('#rxAcctState')).toHaveText('Restricted', { timeout: 60000 });
   await expect(page.locator('#hud-clips')).toContainText('12345678');
 });
+
+test('Compliance level updater raises the tier in a popup window, then closes it', async ({ page, context }) => {
+  // The launcher opens this scenario via window.open so window.close() is permitted.
+  // We reproduce that exactly: click the real launcher button (a user gesture).
+  await page.goto('/demo/index.html');
+
+  // Arm a same-origin witness on every page in the context (opener + popups). It mirrors
+  // to localStorage (shared with the opener tab, which stays alive after the popup closes):
+  // whether the portal finished booting, whether the tier modal opened, and the header text
+  // whenever it shows Tier-3. This distinguishes "the automation ran and succeeded" from
+  // "the popup closed early for some other reason". No userscript or demo code touched.
+  await context.addInitScript(() => {
+    const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!location.pathname.endsWith('/portal/index.html')) return;
+      const record = () => {
+        try {
+          if (document.querySelector('#edit-compliance-level')) set('tier_booted', 'yes');
+          const modal = document.querySelector('[aria-label="Edit compliance level"]');
+          if (modal) set('tier_modal_open', 'yes');
+          const el = document.querySelector('#header-compliance-level');
+          if (el && el.textContent.indexOf('Tier-3') !== -1) set('tier_witness', el.textContent.trim());
+        } catch (e) {}
+      };
+      new MutationObserver(record).observe(document.documentElement, { subtree: true, childList: true, characterData: true });
+      record();
+    });
+  });
+
+  const popupPromise = context.waitForEvent('page');
+  await page.locator('button.launch.violet[onclick*="levelupdater"]').click();
+  const popup = await popupPromise;
+
+  // Success path: after saving Tier-3 the script closes its own window.
+  await expect.poll(() => popup.isClosed(), { timeout: 45000 }).toBe(true);
+
+  // The witness must have caught Tier-3 — proves the update happened, not just close-on-error.
+  // If it didn't, fail with diagnostic detail (did the modal open? did the script run?).
+  const witness = await page.evaluate(() => localStorage.getItem('tier_witness'));
+  if (!witness || witness.indexOf('Tier-3') === -1) {
+    const diag = await page.evaluate(() => ({
+      booted: localStorage.getItem('tier_booted'),
+      modalOpen: localStorage.getItem('tier_modal_open')
+    }));
+    expect(
+      { witness, ...diag },
+      'popup closed without the witness ever seeing Tier-3'
+    ).toEqual(expect.objectContaining({ witness: expect.stringContaining('Tier-3') }));
+  }
+  expect(witness).toContain('Tier-3');
+});

@@ -1,5 +1,1 @@
-node_modules/
-playwright-report/
-test-results/
-_site/
-*.tmp.js
+*.bundle
