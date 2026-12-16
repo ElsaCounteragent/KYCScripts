@@ -63,9 +63,7 @@ employer identifiers, no client data, no real screening logic.
   Playwright suite on every push and pull request; the latest run (Dec 13) passed. If a spec ever
   fails locally, raise `expect.timeout` in `playwright.config.js` before changing assertions —
   CI machines are slower than a laptop.
-- **Dead code in `portal/app.js`.** `ctrl.general`, `ctrl.rules`, `ctrl.openRules`, `ctrl.saveRule`,
-  `ctrl.removeRule` and the tier-modal helpers survive from pass 3 but the general tab now renders
-  `general.js`'s own panel. Harmless, worth deleting in a cleanup pass.
+- **Tier-modal helpers are live code (used by the Compliance level updater scenario), not dead.**
 
 ## What remains
 
@@ -75,8 +73,8 @@ employer identifiers, no client data, no real screening logic.
 - **AngularJS is vendored** at `demo/portal/vendor/angular.min.js` (1.8.3); the boot chain loads the local copy first, so the demo works fully offline and the Pages build has no third-party runtime dependency.
 
 ### Should do soon
-1. **Walk the 18-row smoke table by hand.** The automated suite covers 12 flows across 11 scripts; the other 7 scenarios (Cross-Frame Signal Relay, Sanctions Autofill, Auto-Open Reviews, Compliance level updater, Element Auto-Clicker, ID extract & redirect, Transliterator) are manual-only for now.
-2. **Extend the suite to all 18.** The seven manual-only scenarios need specs. Auto-Open and the level updater need popup handling (`context.waitForEvent('page')`); Cross-Frame needs frame locators; Transliterator needs a dialog handler plus a clipboard read assertion.
+1. **Walk the 18-row smoke table by hand.** The automated suite covers 13 flows across 12 scripts; the other 6 scenarios (Cross-Frame Signal Relay, Sanctions Autofill, Auto-Open Reviews, Compliance level updater, Element Auto-Clicker, ID extract & redirect, Transliterator) are manual-only for now.
+2. **Extend the suite to all 18.** The six manual-only scenarios need specs. Auto-Open needs popup handling (`context.waitForEvent('page')`); Cross-Frame needs frame locators; Transliterator needs a dialog handler plus a clipboard read assertion.
 3. **Record demo clips.** `npm test` already writes WebM to `test-results/` (also attached to each CI run). Convert the good takes to GIF or MP4 into `docs/media/` and embed one per script in the README table. This is the single highest-value remaining item for a portfolio repo — a recruiter should see the technique in two seconds without running anything.
 4. **Delete the dead controller code** listed under Known limitations.
 
