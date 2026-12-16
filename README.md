@@ -18,7 +18,7 @@ The scripts no longer target any real system — their `@match` patterns are pla
 - Real AngularJS 1.8.3 digest cycles that gate cascading dropdowns and submit buttons
 - Service-worker-delayed APIs, `ng-hide` elements that un-hide late, dirty URLs with query params and fragments
 
-All 18 scripts are wired to a runnable scenario in the launcher. 11 of them are covered by a 12-spec Playwright suite that records video of every run.
+All 18 scripts are wired to a runnable scenario in the launcher. 12 of them are covered by a 13-spec Playwright suite that records video of every run.
 
 ## Disclaimer & security posture
 
@@ -86,7 +86,7 @@ Two things matter:
 | [Automated Translation.js](Automated%20Translation.js) | `Alt+U` / `Alt+J` | Opens the modal, selects Native Speaker + language (German / Romanian), inserts the confirmation text and submits — only after Angular registers the model | ✅ |
 | [Context multi tool.js](Context%20multi%20tool.js) | `Ctrl+Q` | Context-aware decision tree: reads the selected requirement and answer type, then routes to the correct approval / rejection / no-action path | ✅ |
 | [Auto-Open Compliance Reviews.js](Auto-Open%20Compliance%20Reviews.js) | automatic | MutationObserver + `sessionStorage` dedupe opens each review once, surviving back-navigation and reloads (SPA-aware loop prevention) | 🖱 |
-| [Compliance level updater.js](Compliance%20level%20updater.js) | automatic · closes window | Attribute observer waits for the save button to enable, raises the tier, verifies the header text, then `window.close()` — with a reload recovery path | 🖱 |
+| [Compliance level updater.js](Compliance%20level%20updater.js) | automatic · closes window | Attribute observer waits for the save button to enable, raises the tier, verifies the header text, then `window.close()` — with a reload recovery path | ✅ |
 | [Element Auto-Clicker.js](Element%20Auto-Clicker.js) | automatic | Waits for an `ng-hide` action chip to un-hide (~2.5 s), clicks it exactly once, then disconnects the observer | 🖱 |
 | [Important text highlighter.js](Important%20text%20highlighter.js) | automatic | TreeWalker + debounced MutationObserver highlights risk keywords, including asynchronously injected notes, with proper `\b` word boundaries | ✅ |
 | [Transliterator.user.js](Transliterator.user.js) | `Alt+T` | Unicode NFD normalization of Turkish / Nordic / Polish characters to ASCII for legacy-system compatibility | 🖱 |
@@ -128,7 +128,7 @@ The test config auto-starts `tools/serve.js` on `:8080` (or reuses a server you 
 
 Artifacts: videos land in `test-results/`, the HTML report in `playwright-report/` (`npx playwright show-report`), traces are retained on failure.
 
-Coverage: 12 specs currently automate 11 scripts (the Sanctions UI has a second spec for the false-positive control). The remaining 7 scenarios — Cross-Frame Signal Relay, Sanctions Autofill, Auto-Open Reviews, Compliance level updater, Element Auto-Clicker, ID extract & redirect, Transliterator — are walked manually via the launcher. Expectations, known limitations and planned work are tracked in [docs/STATUS.md](docs/STATUS.md).
+Coverage: 13 specs currently automate 12 scripts (the Sanctions UI has a second spec for the false-positive control). The remaining 6 scenarios — Cross-Frame Signal Relay, Sanctions Autofill, Auto-Open Reviews, Compliance level updater, Element Auto-Clicker, ID extract & redirect, Transliterator — are walked manually via the launcher. Expectations, known limitations and planned work are tracked in [docs/STATUS.md](docs/STATUS.md).
 
 **CI:** every push to `main` and every pull request runs `node tools/verify_install.js` followed by the full Playwright suite (Chromium) via [`.github/workflows/test.yml`](.github/workflows/test.yml), uploading the HTML report and videos as artifacts.
 
@@ -157,7 +157,7 @@ KYCScripts/
 │   ├── backoffice/             # dirty-URL entry app
 │   └── api/                    # mock API payloads
 ├── tests/
-│   └── demo.spec.js            # Playwright specs (12 flows, video on)
+│   └── demo.spec.js            # Playwright specs (13 flows, video on)
 ├── tools/
 │   ├── serve.js                # zero-dependency static server (:8080)
 │   ├── verify_install.js       # tree integrity check
