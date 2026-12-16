@@ -128,7 +128,7 @@ The test config auto-starts `tools/serve.js` on `:8080` (or reuses a server you 
 
 Artifacts: videos land in `test-results/`, the HTML report in `playwright-report/` (`npx playwright show-report`), traces are retained on failure.
 
-Coverage: 12 specs currently automate 11 scripts (the Sanctions UI has a second spec for the false-positive control). The remaining 7 scenarios — Cross-Frame Signal Relay, Sanctions Autofill, Auto-Open Reviews, Compliance level updater, Element Auto-Clicker, ID extract & redirect, Transliterator — are walked manually via the launcher. Expectations, known limitations and planned work are tracked in [docs/STATUS.md](docs/STATUS.md).
+Coverage: 12 specs currently automate 11 scripts (the Sanctions UI has a second spec for the false-positive control). The remaining 7 scenarios — Cross-Frame Signal Relay, Sanctions Autofill, Auto-Open Reviews, Compliance level updater, Element Auto-Clicker, ID extract & redirect, Transliterator — are walked manually via the launcher — see [docs/INTEGRATION.md](docs/INTEGRATION.md) for the apply procedure and the 18-row smoke table. Expectations, known limitations and planned work are tracked in [docs/STATUS.md](docs/STATUS.md).
 
 **CI:** every push to `main` and every pull request runs `node tools/verify_install.js` followed by the full Playwright suite (Chromium) via [`.github/workflows/test.yml`](.github/workflows/test.yml), uploading the HTML report and videos as artifacts.
 
@@ -163,7 +163,8 @@ KYCScripts/
 │   ├── verify_install.js       # tree integrity check
 │   └── add_demo_matches.py     # optional: localhost @match lines for Tampermonkey mode
 ├── docs/
-│   └── STATUS.md               # expectations, limitations, remaining work
+│   ├── STATUS.md               # expectations, limitations, remaining work
+│   └── INTEGRATION.md          # apply procedure + 18-row manual smoke table
 ├── .github/workflows/pages.yml # Pages deployment
 ├── playwright.config.js
 ├── package.json
