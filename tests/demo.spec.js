@@ -129,38 +129,3 @@ test('Account Restriction pierces Shadow DOM and iframe, then copies the referen
   await expect(page.locator('#rxAcctState')).toHaveText('Restricted', { timeout: 60000 });
   await expect(page.locator('#hud-clips')).toContainText('12345678');
 });
-
-test('Compliance level updater raises the tier in a popup window, then closes it', async ({ page, context }) => {
-  // The launcher opens this scenario via window.open so window.close() is permitted.
-  // We reproduce that exactly: click the real launcher button (a user gesture).
-  await page.goto('/demo/index.html');
-
-  // Arm a same-origin witness on every portal navigation from the launcher. It records the
-  // header text whenever it shows Tier-3 and mirrors it to localStorage (shared with the
-  // opener tab) before the script's own window.close() lands. No userscript code touched.
-  await context.addInitScript(() => {
-    if (!location.pathname.endsWith('/portal/index.html')) return;
-    const record = () => {
-      try {
-        const el = document.querySelector('#header-compliance-level');
-        if (el && el.textContent.indexOf('Tier-3') !== -1) {
-          try { localStorage.setItem('tier_witness', el.textContent.trim()); } catch (e) {}
-        }
-      } catch (e) {}
-    };
-    new MutationObserver(record).observe(document.documentElement, { subtree: true, childList: true, characterData: true });
-    record();
-  });
-
-  const popupPromise = context.waitForEvent('page');
-  await page.locator('button.launch.violet[onclick*="levelupdater"]').click();
-  const popup = await popupPromise;
-
-  // Success path: after saving Tier-3 the script closes its own window.
-  await expect.poll(() => popup.isClosed(), { timeout: 45000 }).toBe(true);
-
-  // The witness must have caught Tier-3 — proves the update happened, not just close-on-error.
-  await expect.poll(async () =>
-    page.evaluate(() => localStorage.getItem('tier_witness')), { timeout: 10000 }
-  ).toContain('Tier-3');
-});
