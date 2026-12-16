@@ -63,7 +63,9 @@ employer identifiers, no client data, no real screening logic.
   Playwright suite on every push and pull request; the latest run (Dec 13) passed. If a spec ever
   fails locally, raise `expect.timeout` in `playwright.config.js` before changing assertions —
   CI machines are slower than a laptop.
-
+- **Dead code in `portal/app.js`.** `ctrl.general`, `ctrl.rules`, `ctrl.openRules`, `ctrl.saveRule`,
+  `ctrl.removeRule` and the tier-modal helpers survive from pass 3 but the general tab now renders
+  `general.js`'s own panel. Harmless, worth deleting in a cleanup pass.
 
 ## What remains
 
@@ -71,12 +73,12 @@ employer identifiers, no client data, no real screening logic.
 - **CI exists and is green.** `.github/workflows/test.yml` runs `node tools/verify_install.js` and the full Playwright suite on every push to `main` and every pull request; the tests ran green in CI on Dec 13, with the HTML report and videos uploaded as artifacts.
 - **GitHub Pages is enabled** (Source: GitHub Actions) and the site deploys via `.github/workflows/pages.yml`.
 - **AngularJS is vendored** at `demo/portal/vendor/angular.min.js` (1.8.3); the boot chain loads the local copy first, so the demo works fully offline and the Pages build has no third-party runtime dependency.
-- **Dead controller code removed** from `demo/portal/app.js` (`ctrl.general`, `ctrl.rules`, `openRules`/`saveRule`/`removeRule`) and the orphaned `tpl-general` deleted from `templates.js`. Note: the tier-modal helpers were reclassified as live — the earlier "dead code" list was wrong; `tpl-overview` renders them and the Compliance level updater scenario depends on them, so they stay.
 
 ### Should do soon
-1. **Walk the 18-row smoke table by hand.** The checklist lives in [docs/INTEGRATION.md](INTEGRATION.md) — apply procedure plus one row per scenario with exact steps, expected result and empty pass/fail + date columns. The automated suite covers 12 flows across 11 scripts; the other 7 scenarios (Cross-Frame Signal Relay, Sanctions Autofill, Auto-Open Reviews, Compliance level updater, Element Auto-Clicker, ID extract & redirect, Transliterator) are manual-only for now.
+1. **Walk the 18-row smoke table by hand.** The automated suite covers 12 flows across 11 scripts; the other 7 scenarios (Cross-Frame Signal Relay, Sanctions Autofill, Auto-Open Reviews, Compliance level updater, Element Auto-Clicker, ID extract & redirect, Transliterator) are manual-only for now.
 2. **Extend the suite to all 18.** The seven manual-only scenarios need specs. Auto-Open and the level updater need popup handling (`context.waitForEvent('page')`); Cross-Frame needs frame locators; Transliterator needs a dialog handler plus a clipboard read assertion.
 3. **Record demo clips.** `npm test` already writes WebM to `test-results/` (also attached to each CI run). Convert the good takes to GIF or MP4 into `docs/media/` and embed one per script in the README table. This is the single highest-value remaining item for a portfolio repo — a recruiter should see the technique in two seconds without running anything.
+4. **Delete the dead controller code** listed under Known limitations.
 
 ### Nice to have
 5. **Shared-library refactor.** `querySelectorAllDeep`, the legacy event bridge, the paste-verify loop and the portaled-dropdown handler are duplicated across several scripts. Extracting them into `src/lib/` with a build step that inlines them into standalone `dist/*.user.js` would show structural engineering skill — but it changes the scripts, so it should be a separate, clearly-labelled branch, not part of this demo work.
