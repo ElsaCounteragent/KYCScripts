@@ -276,10 +276,58 @@ angular.module('portalApp').run(['$templateCache', function ($templateCache) {
   </div>
 </div>`);
 
-  // The general tab is rendered by general.js's self-contained <general-panel>
-  // directive, which registers the 'tpl-general' template key at load; the old
-  // ctrl-bound copy that lived here referenced app.js state that no longer exists
-  // and was removed as dead code.
+  $templateCache.put('tpl-general', `
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Profile · general information</div>
+    <h1>General info &amp; compliance rules</h1>
+    <p class="lede">Profile fields and the compliance-rules modal are fully functional. The rules modal is the target of the network-instrumented Tag Automation script (pass 4).</p>
+  </div>
+  <div class="hotkey-chips"><span class="hk"><kbd>Alt</kbd>+<kbd>C</kbd> arrives in pass 4</span></div>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Profile fields
+      <button class="btn sm ghost" ng-click="ctrl.editingGeneral = !ctrl.editingGeneral">{{ctrl.editingGeneral ? 'Cancel' : 'Edit'}}</button></div>
+    <div class="field"><label>Full name</label><input ng-model="ctrl.general.fullName" ng-disabled="!ctrl.editingGeneral"></div>
+    <div class="field"><label>Date of birth</label><input ng-model="ctrl.general.dob" ng-disabled="!ctrl.editingGeneral"></div>
+    <div class="field"><label>Country</label><input ng-model="ctrl.general.country" ng-disabled="!ctrl.editingGeneral"></div>
+    <div class="field"><label>Address</label><input ng-model="ctrl.general.address" ng-disabled="!ctrl.editingGeneral"></div>
+    <div class="field"><label>Email</label><input ng-model="ctrl.general.email" ng-disabled="!ctrl.editingGeneral"></div>
+    <div class="actions" ng-if="ctrl.editingGeneral"><button class="btn primary" ng-click="ctrl.saveGeneral()">Save changes</button></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Compliance rules
+      <button id="actions-ComplianceRules" class="btn primary sm" ng-click="ctrl.openRules()">Add rule</button></div>
+    <div class="rule-row" ng-repeat="r in ctrl.rules">
+      <div class="grow"><div class="note-subject">{{r.reason}}</div><div class="note-meta">{{r.id}} · {{r.app}} · {{r.ts}}</div></div>
+      <button class="icon-btn" title="Remove rule" ng-click="ctrl.removeRule(r)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+    </div>
+    <div class="empty" ng-if="!ctrl.rules.length">No compliance rules applied.</div>
+  </div>
+</div>
+<div ng-if="ctrl.rulesModal.open">
+  <div class="modal-scrim" ng-click="ctrl.closeRules()"></div>
+  <compliance-rules-modal class="modal" role="dialog" aria-label="Compliance rules">
+    <h2>Compliance rules</h2>
+    <div class="sub">Apply a new rule to this profile</div>
+    <div class="field"><label>Application</label>
+      <select class="add-rule-application-id" ng-model="ctrl.ruleForm.appId">
+        <option value="">— choose —</option><option value="1">Standard Review</option>
+        <option value="2">Enhanced Review</option><option value="3">Periodic Review</option>
+      </select></div>
+    <div class="field reason-wrap"><label>Reason</label>
+      <input class="mat-input-element" ng-model="ctrl.ruleForm.reason" ng-focus="ctrl.reasonOverlay = true" placeholder="Focus to pick a reason…">
+      <div class="cdk-overlay" ng-if="ctrl.reasonOverlay">
+        <mat-option ng-repeat="r in ctrl.ruleReasons" ng-click="ctrl.pickReason(r)">{{r}}</mat-option>
+      </div>
+    </div>
+    <div class="actions" style="align-items:center">
+      <i class="icon-save" title="Save rule" ng-click="ctrl.saveRule()"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></i>
+      <button class="btn ghost" ng-click="ctrl.closeRules()">Close</button>
+    </div>
+  </compliance-rules-modal>
+</div>`);
 
   $templateCache.put('tpl-signals', `
 <style>
