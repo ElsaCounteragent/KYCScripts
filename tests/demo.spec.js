@@ -215,3 +215,65 @@ test('Transliterator normalizes international characters to ASCII and copies the
   await page.keyboard.press('Alt+t');
   await expect(page.locator('#hud-clips')).toContainText('Istanbul Celik Lodz');
 });
+
+test('Auto-Open Reviews opens a review once and survives back-navigation via sessionStorage dedupe', async ({ page, context }) => {
+  await page.goto('/demo/index.html');
+  const card = page.locator('div.card', { hasText: 'Auto-Open Reviews' });
+  const [p] = await Promise.all([
+    context.waitForEvent('page'),
+    card.locator('.launch').click(),
+  ]);
+  // The first matching review auto-opens -> requirements route.
+  await expect(p).toHaveURL(/requirements/, { timeout: 30000 });
+  const key = await p.evaluate(() => sessionStorage.getItem('auto_review_opened_900123'));
+  expect(key).not.toBeNull();
+  // Back to the overview: the dedupe key must prevent a second auto-open.
+  await p.goBack();
+  await p.waitForTimeout(2500);
+  await expect(p).toHaveURL(/overview/);
+});
+
+test('Element Auto-Clicker clicks the late-unhiding chip exactly once', async ({ page, context }) => {
+  // Witness: count clicks on the workflow chip, mirrored to localStorage.
+  await context.addInitScript(() => {
+    window.addEventListener('DOMContentLoaded', () => {
+      const sel = 'span[ng-if*="workflowLinks.length == 1"]';
+      const attach = () => {
+        const chip = document.querySelector(sel);
+        if (chip && !chip.__counted) {
+          chip.__counted = true;
+          chip.addEventListener('click', () => {
+            const n = parseInt(localStorage.getItem('chip_clicks') || '0', 10) + 1;
+            localStorage.setItem('chip_clicks', String(n));
+          });
+        }
+      };
+      new MutationObserver(attach).observe(document.documentElement, { subtree: true, childList: true });
+      attach();
+    });
+  });
+  await page.goto('/demo/index.html');
+  const card = page.locator('div.card', { hasText: 'Element Auto-Clicker' });
+  const [p] = await Promise.all([
+    context.waitForEvent('page'),
+    card.locator('.launch').click(),
+  ]);
+  // Chip un-hides after ~2.5 s and is clicked exactly once.
+  await expect.poll(() => p.evaluate(() => localStorage.getItem('chip_clicks')), { timeout: 30000 }).toBe('1');
+  await p.waitForTimeout(3000); // prove there is no second click
+  expect(await p.evaluate(() => localStorage.getItem('chip_clicks'))).toBe('1');
+});
+
+test('ID extract & redirect parses the dirty URL, opens the portal overview and closes the backoffice tab', async ({ page, context }) => {
+  await page.goto('/demo/index.html');
+  const card = page.locator('div.card', { hasText: 'ID extract & redirect' });
+  const [backoffice] = await Promise.all([
+    context.waitForEvent('page'),
+    card.locator('.launch').click(),
+  ]);
+  // The backoffice script opens the portal overview in a sized popup...
+  const portal = await context.waitForEvent('page', { timeout: 30000 });
+  await expect(portal).toHaveURL(/\/portal\/index\.html.*overview/, { timeout: 30000 });
+  // ...and closes its own tab.
+  await expect.poll(() => backoffice.isClosed(), { timeout: 30000 }).toBe(true);
+});

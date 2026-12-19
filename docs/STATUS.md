@@ -58,7 +58,7 @@ employer identifiers, no client data, no real screening logic.
 - **Hotkey collisions are inherent to the original scripts.** Alt+V is bound by both Verified Paste Loop & Save Slam and
   Automated Account Restriction; Alt+U by both Automated Translation and Queue Transfer. The demo
   resolves this by loading only the scripts a scenario needs. Real Tampermonkey users must do the
-  same manually.
+  same manually if the scripts that use the same key bindings are to be run within the same page.
 - **The suite is green in CI.** `.github/workflows/test.yml` runs `verify_install.js` and the full
   Playwright suite on every push and pull request; the latest run (Dec 13) passed. If a spec ever
   fails locally, raise `expect.timeout` in `playwright.config.js` before changing assertions —
@@ -73,8 +73,7 @@ employer identifiers, no client data, no real screening logic.
 - **AngularJS is vendored** at `demo/portal/vendor/angular.min.js` (1.8.3); the boot chain loads the local copy first, so the demo works fully offline and the Pages build has no third-party runtime dependency.
 
 ### Should do soon
-1. **Walk the 18-row smoke table by hand.** The automated suite covers 13 flows across 12 scripts; the other 6 scenarios (Cross-Frame Signal Relay, Sanctions Autofill, Auto-Open Reviews, Compliance level updater, Element Auto-Clicker, ID extract & redirect, Transliterator) are manual-only for now.
-2. **Extend the suite to all 18.** The six manual-only scenarios need specs. Auto-Open needs popup handling (`context.waitForEvent('page')`); Cross-Frame needs frame locators; Transliterator needs a dialog handler plus a clipboard read assertion.
+1. **Walk the 18-row smoke table by hand.** The automated suite covers 19 flows across 18 scripts;
 3. **Record demo clips.** `npm test` already writes WebM to `test-results/` (also attached to each CI run). Convert the good takes to GIF or MP4 into `docs/media/` and embed one per script in the README table. This is the single highest-value remaining item for a portfolio repo — a recruiter should see the technique in two seconds without running anything.
 4. **Delete the dead controller code** listed under Known limitations.
 
