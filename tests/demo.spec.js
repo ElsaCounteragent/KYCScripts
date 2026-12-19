@@ -180,3 +180,38 @@ test('Compliance level updater raises the tier in a popup window, then closes it
   }
   expect(witness).toContain('Tier-3');
 });
+
+test('Cross-Frame Signal Relay broadcasts GM signals into the iframe, which pastes and saves', async ({ page }) => {
+  await page.goto('/demo/crm/index.html?scripts=crossframe#/case/900123/split');
+  const frame = page.frameLocator('iframe');
+  await frame.locator('#inputLogIdField').waitFor({ state: 'visible', timeout: 30000 });
+  // Give the iframe's userscript a moment to register its GM_addValueChangeListener.
+  await page.waitForTimeout(750);
+  // Alt+A fires on the TOP page; the log panel lives in the iframe.
+  await page.keyboard.press('Alt+a');
+  // The signal reaches the iframe: it submits, pastes (retrying the dropped first attempt) and saves.
+  await expect(frame.locator('.rich-text-editor')).toContainText('Account Cleared', { timeout: 30000 });
+  await expect(page.locator('#hud-log')).toContainText('PASTE_VERIFY_SAVE');
+  await expect(page.locator('#hud-log')).toContainText('Case saved & closed.');
+  // The iframe posts mock-case-saved; the top page returns to the queue.
+  await expect(page).toHaveURL(/#\/queue/, { timeout: 30000 });
+});
+
+test('Sanctions Autofill reads the clipboard, bridges the cascade and fills Subject + Description', async ({ page }) => {
+  page.on('dialog', d => d.accept(LOW_HIT)); // fallback if clipboard read is denied
+  await bootPortal(page, '/demo/portal/index.html?scripts=sanctionsfill&form=sanctions#/compliance/profile/900123/notes');
+  await page.evaluate(t => navigator.clipboard.writeText(t), LOW_HIT);
+  await page.keyboard.press('Alt+e');
+  await expect(page.locator('#Subject')).toHaveValue('Sanctions indication - document/s requested', { timeout: 60000 });
+  await expect(page.locator('#Description')).toHaveValue(/ID Place of birth/, { timeout: 60000 });
+  await expect(page.locator('#Description')).toHaveValue(/REGION C/);
+  await expect(page.locator('#Description')).toHaveValue(/PROCEDURE_C/);
+  await expect(page.locator('#hud-clips')).toContainText('PROCEDURE_C');
+});
+
+test('Transliterator normalizes international characters to ASCII and copies the result', async ({ page }) => {
+  page.on('dialog', d => d.accept('İstanbul Çelik Łódź'));
+  await bootPortal(page, '/demo/portal/index.html?scripts=transliterator&scenario=transliterator#/compliance/profile/900123/signals');
+  await page.keyboard.press('Alt+t');
+  await expect(page.locator('#hud-clips')).toContainText('Istanbul Celik Lodz');
+});

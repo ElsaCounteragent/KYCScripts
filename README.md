@@ -18,7 +18,7 @@ The scripts no longer target any real system — their `@match` patterns are pla
 - Real AngularJS 1.8.3 digest cycles that gate cascading dropdowns and submit buttons
 - Service-worker-delayed APIs, `ng-hide` elements that un-hide late, dirty URLs with query params and fragments
 
-All 18 scripts are wired to a runnable scenario in the launcher. 12 of them are covered by a 13-spec Playwright suite that records video of every run.
+All 18 scripts are wired to a runnable scenario in the launcher. 15 of them are covered by a 16-spec Playwright suite that records video of every run.
 
 ## Disclaimer & security posture
 
@@ -70,7 +70,7 @@ Two things matter:
 | Script | Trigger | What it demonstrates | Tests |
 | --- | --- | --- | --- |
 | [Verified Paste Loop & Save Slam.js](Verified%20Paste%20Loop%20%26%20Save%20Slam.js) | `Alt+V` | Builds a review template, submits the procedure, pastes into an editor that rejects programmatic writes (first paste dropped on purpose), verifies, retries, dismisses the async modal, saves & closes | ✅ |
-| [Cross-Frame Signal Relay.js](Cross-Frame%20Signal%20Relay.js) | `Alt+Q` / `Alt+A` | Hotkey fires in the top page; `GM_setValue` signals are broadcast into a same-origin iframe, which submits, pastes, verifies and saves on its own | 🖱 |
+| [Cross-Frame Signal Relay.js](Cross-Frame%20Signal%20Relay.js) | `Alt+Q` / `Alt+A` | Hotkey fires in the top page; `GM_setValue` signals are broadcast into a same-origin iframe, which submits, pastes, verifies and saves on its own | ✅ |
 | [Queue Transfer.js](Queue%20Transfer.js) | `Alt+Y` / `Alt+H` / `Alt+U` | Paste-and-verify transfer note, then drives a dropdown whose options are portaled to `<body>` using a global DOM search + full mouse-event sequence — and stops for the human's queue choice | ✅ |
 | [Compliance Note.js](Compliance%20Note.js) | `Alt+R` | Injected overlay that parses raw notes into a standardized template; the customer ID is scanned live from the page DOM, not hardcoded | ✅ |
 | [Context-Aware Sanctions Extraction & Template Generator.js](Context-Aware%20Sanctions%20Extraction%20%26%20Template%20Generator.js) | `Alt+G` | Terminal-style panel; extraction is restricted to a character window around the detected region, so distant keywords are ignored (false-positive control) | ✅ |
@@ -82,14 +82,14 @@ Two things matter:
 | Script | Trigger | What it demonstrates | Tests |
 | --- | --- | --- | --- |
 | [AngularJS Scope Bridge.js](AngularJS%20Scope%20Bridge.js) | `Alt+W` / `Alt+S` | Sets four cascading dropdowns through the real AngularJS scope (`$eval` + `$apply` + `ng-change`), polling until a genuine digest renders the dependent options | ✅ |
-| [Sanctions Autofill.js](Sanctions%20Autofill.js) | `Alt+E` | Reads the clipboard, extracts region/indication with the context-window engine, bridges the dropdowns, fills Subject + Description and copies the template | 🖱 |
+| [Sanctions Autofill.js](Sanctions%20Autofill.js) | `Alt+E` | Reads the clipboard, extracts region/indication with the context-window engine, bridges the dropdowns, fills Subject + Description and copies the template | ✅ |
 | [Automated Translation.js](Automated%20Translation.js) | `Alt+U` / `Alt+J` | Opens the modal, selects Native Speaker + language (German / Romanian), inserts the confirmation text and submits — only after Angular registers the model | ✅ |
 | [Context multi tool.js](Context%20multi%20tool.js) | `Ctrl+Q` | Context-aware decision tree: reads the selected requirement and answer type, then routes to the correct approval / rejection / no-action path | ✅ |
 | [Auto-Open Compliance Reviews.js](Auto-Open%20Compliance%20Reviews.js) | automatic | MutationObserver + `sessionStorage` dedupe opens each review once, surviving back-navigation and reloads (SPA-aware loop prevention) | 🖱 |
 | [Compliance level updater.js](Compliance%20level%20updater.js) | automatic · closes window | Attribute observer waits for the save button to enable, raises the tier, verifies the header text, then `window.close()` — with a reload recovery path | ✅ |
 | [Element Auto-Clicker.js](Element%20Auto-Clicker.js) | automatic | Waits for an `ng-hide` action chip to un-hide (~2.5 s), clicks it exactly once, then disconnects the observer | 🖱 |
 | [Important text highlighter.js](Important%20text%20highlighter.js) | automatic | TreeWalker + debounced MutationObserver highlights risk keywords, including asynchronously injected notes, with proper `\b` word boundaries | ✅ |
-| [Transliterator.user.js](Transliterator.user.js) | `Alt+T` | Unicode NFD normalization of Turkish / Nordic / Polish characters to ASCII for legacy-system compatibility | 🖱 |
+| [Transliterator.user.js](Transliterator.user.js) | `Alt+T` | Unicode NFD normalization of Turkish / Nordic / Polish characters to ASCII for legacy-system compatibility | ✅ |
 | [Compliance Tag Automation.js](Compliance%20Tag%20Automation.js) | `Alt+C` | fetch/XHR instrumentation waits for true network idle across the page **and** its embedded session frame, then drives the rules modal and a portaled option | ✅ |
 
 ### Backoffice (routing)
@@ -128,7 +128,7 @@ The test config auto-starts `tools/serve.js` on `:8080` (or reuses a server you 
 
 Artifacts: videos land in `test-results/`, the HTML report in `playwright-report/` (`npx playwright show-report`), traces are retained on failure.
 
-Coverage: 13 specs currently automate 12 scripts (the Sanctions UI has a second spec for the false-positive control). The remaining 6 scenarios — Cross-Frame Signal Relay, Sanctions Autofill, Auto-Open Reviews, Compliance level updater, Element Auto-Clicker, ID extract & redirect, Transliterator — are walked manually via the launcher. Expectations, known limitations and planned work are tracked in [docs/STATUS.md](docs/STATUS.md).
+Coverage: 16 specs currently automate 15 scripts (the Sanctions UI has a second spec for the false-positive control). The remaining 3 scenarios — Auto-Open Reviews, Element Auto-Clicker, ID extract & redirect — are walked manually via the launcher. Expectations, known limitations and planned work are tracked in [docs/STATUS.md](docs/STATUS.md).
 
 **CI:** every push to `main` and every pull request runs `node tools/verify_install.js` followed by the full Playwright suite (Chromium) via [`.github/workflows/test.yml`](.github/workflows/test.yml), uploading the HTML report and videos as artifacts.
 
@@ -157,7 +157,7 @@ KYCScripts/
 │   ├── backoffice/             # dirty-URL entry app
 │   └── api/                    # mock API payloads
 ├── tests/
-│   └── demo.spec.js            # Playwright specs (13 flows, video on)
+│   └── demo.spec.js            # Playwright specs (16 flows, video on)
 ├── tools/
 │   ├── serve.js                # zero-dependency static server (:8080)
 │   ├── verify_install.js       # tree integrity check
