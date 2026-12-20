@@ -163,7 +163,7 @@ KYCScripts/
 │   ├── verify_install.js       # tree integrity check
 │   └── add_demo_matches.py     # optional: localhost @match lines for Tampermonkey mode
 ├── docs/
-│   └── STATUS.md               # expectations, limitations, remaining work
+│   └── INTEGRATION.md          
 ├── .github/workflows/pages.yml # Pages deployment
 ├── playwright.config.js
 ├── package.json

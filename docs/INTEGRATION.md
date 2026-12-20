@@ -1,7 +1,6 @@
 # Integration checklist — apply procedure & 18-row manual smoke table
 
-This is the file referenced by the demo launcher (`demo/index.html`) and
-[docs/STATUS.md](STATUS.md). It contains two things: how to apply / run a
+This is the file referenced by the demo launcher (`demo/index.html`). It contains two things: how to apply / run a
 scenario end-to-end, and the **manual smoke table** — one row per userscript,
 with exact steps and an expected result. The automated Playwright suite covers
 12 flows across 11 scripts; every scenario below should still be walked by hand
@@ -60,7 +59,7 @@ each row. "Launcher URL" is relative to `http://localhost:8080/demo/`.
 
 ## After walking the table
 
-Record results here (or in your own copy), and update [docs/STATUS.md](STATUS.md)
+Record results here (or in your own copy)
 if any row fails — CI (`node tools/verify_install.js` + `npm test`) must stay
 green alongside. All fixtures and identifiers in this document are synthetic;
 never add real employer names, URLs, selectors or client data to this checklist.
