@@ -3,22 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Session frame — Legacy Portal</title>
-<style>
-  *{box-sizing:border-box}
-  html{scrollbar-color:#7c6cff #0b0e24;scrollbar-width:thin}
-  ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#0b0e24}
-  ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#7c6cff,#4f46e5);border-radius:8px}
-  body{margin:0;padding:12px;background:#0b0e24;color:#e9edff;font:13px/1.5 "Segoe UI",system-ui,sans-serif}
-  .title{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7c6cff;font-weight:700;margin-bottom:9px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px}
-  .kv{background:#10143a;border:1px solid rgba(124,108,255,.24);border-radius:8px;padding:8px 10px}
-  .kv b{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#697199;margin-bottom:2px}
-  .state{margin-top:10px;font-size:11px;color:#9aa3cf;display:flex;align-items:center;gap:7px}
-  .dot{width:7px;height:7px;border-radius:50%;background:#ffb454;box-shadow:0 0 8px #ffb454}
-  .dot.ok{background:#52e08a;box-shadow:0 0 8px #52e08a}
-  .spin{animation:pulse 1.2s infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-</style>
+
+<link rel="stylesheet" href="../simple.css">
+<script src="../simple.js"></script>
 </head>
 <body>
 <div class="title">Embedded session frame · own network activity</div>

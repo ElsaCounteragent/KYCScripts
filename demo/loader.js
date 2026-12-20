@@ -1,4 +1,18 @@
+(function () {
+  var el = document.querySelector('script[src*="loader.js"]');
+  if (!el || !el.src) return;
+  var base = el.src.replace(/loader\.js(\?.*)?$/, '');
+  if (!document.querySelector('link[href*="simple.css"]')) {
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'simple.css';
+    document.head.appendChild(l);           // appended last so it wins
+  }
+  if (!window.__simpleLoaded) {
+    window.__simpleLoaded = true;
+    var s = document.createElement('script'); s.src = base + 'simple.js'; document.head.appendChild(s);
+  }
+})();
 /* Injects the real repo userscripts (unmodified logic) as plain <script> tags, in order. */
+
 (function () {
   'use strict';
   var MAP = {
