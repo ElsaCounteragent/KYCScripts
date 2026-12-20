@@ -159,7 +159,7 @@ test('Compliance level updater raises the tier in a popup window, then closes it
   });
 
   const popupPromise = context.waitForEvent('page');
-  await page.locator('button.launch.violet[onclick*="levelupdater"]').click();
+  await page.locator('div.card', { hasText: 'Compliance level updater' }).locator('button.launch').click();
   const popup = await popupPromise;
 
   // Success path: after saving Tier-3 the script closes its own window.
