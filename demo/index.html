@@ -61,7 +61,16 @@
   </div>
 </div>
 <script>
-function openScenario(url, feats) { window.open(url, '_blank', feats || 'width=1280,height=860'); }
+function openScenario(url, feats) {
+  var u = url + (url.indexOf('?') === -1 ? '?' : '&') + 'v=' + Date.now();
+  window.open(u, '_blank', feats || 'width=1280,height=860');
+}
+document.querySelectorAll('a.launch').forEach(function (a) {
+  var href = a.getAttribute('href'), h = href.indexOf('#');
+  var base = h === -1 ? href : href.slice(0, h);
+  var frag = h === -1 ? '' : href.slice(h);
+  a.setAttribute('href', base + (base.indexOf('?') === -1 ? '?' : '&') + 'v=' + Date.now() + frag);
+});
 </script>
 </body>
 </html>

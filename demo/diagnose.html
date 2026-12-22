@@ -52,8 +52,7 @@ iframe{width:100%;height:260px;border:1px solid var(--line);border-radius:6px;ba
 
     var reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
     var ctrl = navigator.serviceWorker && navigator.serviceWorker.controller;
-    row('Service worker', ctrl?'FAIL':'OK',
-        ctrl ? 'CONTROLLING this page: '+ctrl.scriptURL+' (scope '+(reg?reg.scope:'?')+')' : 'none controlling this page');
+    row('Service worker', 'OK', ctrl ? 'controlling (latency-only): '+ctrl.scriptURL : 'none controlling this page');
     var keys = window.caches ? await caches.keys() : [];
     row('Cache storage', keys.length?'FAIL':'OK', keys.length?keys.join(', '):'empty');
 
@@ -65,7 +64,7 @@ iframe{width:100%;height:260px;border:1px solid var(--line);border-radius:6px;ba
     await probe('gm-shim.js', dir+'gm-shim.js');
     await probe('hud.js', dir+'hud.js');
     await probe('simple.css', dir+'simple.css');
-    await probe('root userscript', abs('../../AngularJS%20Scope%20Bridge.js'));
+    await probe('root userscript', abs('../AngularJS%20Scope%20Bridge.js'));
 
     await new Promise(function(res){
       var s=document.createElement('script');
