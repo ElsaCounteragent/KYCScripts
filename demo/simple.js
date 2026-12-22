@@ -1,9 +1,11 @@
 (function () {
   'use strict';
-  var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu;
+  var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu;
   function strip(root) {
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
-    while ((n = w.nextNode())) if (EMOJI.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(EMOJI, '').replace(/\s{2,}/g, ' ');
+    while ((n = w.nextNode())) {
+      if (EMOJI.test(n.nodeValue)) { n.nodeValue = n.nodeValue.replace(EMOJI, ''); EMOJI.lastIndex = 0; }
+    }
   }
   function cleanTitle() {
     var b = document.querySelector('#demo-hud .hud-head b');
@@ -25,13 +27,10 @@
   }
   function init() {
     document.body.classList.add('simple-scenario');
-    layoutHud(); strip(document.body);
-    new MutationObserver(function (ms) {
-      ms.forEach(function (m) { m.addedNodes.forEach(function (n) {
-        if (n.nodeType === 1) strip(n); else if (n.nodeType === 3 && EMOJI.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(EMOJI, '');
-      }); });
-      layoutHud(); cleanTitle();
-    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    layoutHud(); strip(document.body); cleanTitle();
+    // childList only — the demo's own observers own the text.
+    new MutationObserver(function () { layoutHud(); cleanTitle(); })
+      .observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
