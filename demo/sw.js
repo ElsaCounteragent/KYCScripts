@@ -1,17 +1,14 @@
-/* Latency service worker: delays /api/* responses so waitForNetworkIdle has real in-flight work.
- * Works on localhost and on GitHub Pages. Delay is carried in the request's ?delay= param. */
+'use strict';
+
 self.addEventListener('install', function () { self.skipWaiting(); });
-self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
+self.addEventListener('activate', function (event) { event.waitUntil(self.clients.claim()); });
 
 self.addEventListener('fetch', function (event) {
-  var url;
-  try { url = new URL(event.request.url); } catch (e) { return; }
-  if (url.pathname.indexOf('/api/') === -1) { return; }
-  var delay = parseInt(url.searchParams.get('delay') || '0', 10);
-  if (!delay || delay < 1) { return; }
-  if (delay > 8000) { delay = 8000; }
-  event.respondWith((async function () {
-    await new Promise(function (r) { setTimeout(r, delay); });
-    return fetch(event.request);
-  })());
+  var url = new URL(event.request.url);
+  if (url.pathname.indexOf('/api/') === -1) return;   // passthrough — no respondWith, no cache
+  var delay = parseInt(url.searchParams.get('delay') || '600', 10);
+  if (!isFinite(delay) || delay < 0) delay = 0;
+  event.respondWith(new Promise(function (resolve) {
+    setTimeout(function () { resolve(fetch(event.request)); }, delay);
+  }));
 });
