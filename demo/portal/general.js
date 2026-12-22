@@ -191,11 +191,6 @@ angular.module('portalApp').directive('generalPanel', ['$timeout', function ($ti
   </compliance-rules-modal>
 </div>
 
-<style>
-  .net-chip{display:inline-flex;align-items:center;gap:7px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:5px 13px;font-size:12px;color:var(--dim)}
-  .net-chip b{font-family:ui-monospace,Consolas,monospace;color:var(--green)}
-  .net-chip.busy{border-color:var(--line2);color:var(--cyan)}
-  .net-chip.busy b{color:var(--amber)}
-</style>`
+`
   };
 }]);

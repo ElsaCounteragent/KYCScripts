@@ -282,15 +282,6 @@ angular.module('portalApp').run(['$templateCache', function ($templateCache) {
   // and was removed as dead code.
 
   $templateCache.put('tpl-signals', `
-<style>
-  .briefing-text{font-size:14px;line-height:1.9;color:var(--muted)}
-  .signal-note{display:flex;gap:10px;padding:9px 11px;border-radius:9px;background:var(--bg2);border:1px solid var(--line);margin-bottom:8px;font-size:13px;animation:rise .4s both}
-  .signal-note time{color:var(--dim);font-size:11px;flex:none;margin-top:2px}
-  .sample-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);margin-bottom:7px}
-  .sample-row .grow{flex:1;font-family:ui-monospace,Consolas,monospace;font-size:13px}
-  .sig-controls{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-  .sig-controls label{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--muted)}
-</style>
 <div class="page-head">
   <div>
     <div class="eyebrow">Compliance workspace · text processing</div>

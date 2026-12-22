@@ -147,6 +147,7 @@ KYCScripts/
 ├── *.js / *.user.js            # the 18 sanitized userscripts (repo root = web root)
 ├── demo/
 │   ├── index.html              # scenario launcher (18 cards)
+│   ├── base.css                # shared plain theme: tokens + primitives
 │   ├── loader.js               # injects the real userscripts as <script> tags
 │   ├── gm-shim.js              # GM_* polyfill (localStorage + storage events)
 │   ├── hud.js                  # steps, live event log, clipboard mirror

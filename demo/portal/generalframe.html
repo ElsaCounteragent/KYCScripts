@@ -2,10 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Session frame — Legacy Portal</title>
-
-<link rel="stylesheet" href="../simple.css">
-<script src="../simple.js"></script>
+<title>Session frame - Legacy Portal</title>
+<link rel="stylesheet" href="../base.css">
+<style>
+  body{padding:10px;background:var(--surface)}
+  .title{font-size:11px;color:var(--muted);margin-bottom:6px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+  .kv{display:block;border:1px solid var(--line);border-radius:4px;padding:6px 8px;margin:0}
+  .kv b{display:block;font-size:10px;text-transform:uppercase;color:var(--muted)}
+  .state{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+  .dot.ok{background:var(--ok)}
+</style>
 </head>
 <body>
 <div class="title">Embedded session frame · own network activity</div>

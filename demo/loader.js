@@ -1,18 +1,4 @@
 (function () {
-  var el = document.querySelector('script[src*="loader.js"]');
-  if (!el || !el.src) return;
-  var base = el.src.replace(/loader\.js(\?.*)?$/, '');
-  if (!document.querySelector('link[href*="theme.css"]')) {
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'theme.css';
-    document.head.appendChild(l);
-  }
-  if (!window.__themeLoaded) {
-    window.__themeLoaded = true;
-    var s = document.createElement('script'); s.src = base + 'theme.js'; document.head.appendChild(s);
-  }
-})();
-
-(function () {
   'use strict';
   var MAP = {
     macro01: 'Verified%20Paste%20Loop%20&%20Save%20Slam.js',

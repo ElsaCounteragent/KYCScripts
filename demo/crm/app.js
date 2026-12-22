@@ -127,7 +127,6 @@
       f.src = 'logframe.html?scripts=' + encodeURIComponent(scriptKeys);
       f.style.width = '100%';
       f.style.height = '360px';
-      f.style.border = '1px solid #22304a';
       p.appendChild(f);
       node.appendChild(p);
       window.addEventListener('message', function (e) {

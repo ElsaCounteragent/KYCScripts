@@ -6,27 +6,28 @@
 <title>KYCScripts — live demo</title>
 <style>
   :root{color-scheme:light;--bg:#f4f5f7;--surface:#fff;--line:#d8dce1;--soft:#e5e7eb;--text:#1c1e21;--muted:#697077;--accent:#2f6feb;}
-  *{box-sizing:border-box;box-shadow:none;text-shadow:none;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
-  html,body{height:100%;}
-  body{margin:0;height:100vh;overflow:hidden;background:var(--bg);color:var(--text);font-size:14px;line-height:1.4;display:flex;flex-direction:column;}
-  .wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 18px;}
-  h1{font-size:16px;font-weight:600;margin:0;}
-  .sub{font-size:12px;color:var(--muted);margin:2px 0 6px;}
-  .groups{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;}
-  h2{font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin:0 0 4px;}
-  .grid{display:flex;flex-wrap:wrap;gap:6px;}
-  .card{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;}
-  .card h3{font-size:12.5px;font-weight:600;margin:0;max-width:175px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .keys{font-size:11px;color:var(--muted);white-space:nowrap;}
-  kbd{background:var(--soft);border:1px solid var(--line);border-radius:3px;padding:0 4px;font-size:11px;color:#444;}
-  .launch{margin-left:auto;background:var(--accent);color:#fff;border:0;border-radius:4px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1060px;margin:0 auto;padding:20px 18px 40px}
+  h1{font-size:17px;font-weight:600;margin:0}
+  .sub{font-size:12px;color:var(--muted);margin:2px 0 14px}
+  section{margin-bottom:16px}
+  h2{font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px}
+  .card{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 12px;cursor:pointer}
+  .card:hover{border-color:var(--accent)}
+  .card h3{font-size:13px;font-weight:600;margin:0;flex:1;min-width:0}
+  .keys{font-size:11px;color:var(--muted);white-space:nowrap}
+  kbd{background:var(--soft);border:1px solid var(--line);border-radius:3px;padding:0 4px;font-size:11px}
+  .launch{flex:none;background:var(--accent);color:#fff;border:0;border-radius:4px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
+  .launch:hover{background:#2558c4}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>KYCScripts — live demo</h1>
-  <p class="sub">Mock CRM + AngularJS portal + backoffice,︊ synthetic data. Click <strong>Open</strong>, click the page once, then use the hotkey (or watch if "auto").</p>
-  <div class="groups">
+  <p class="sub">Mock CRM + AngularJS portal + backoffice, synthetic data. Click <strong>Open</strong>, click the page once, then use the hotkey (or watch if "auto").</p>
+  <div>
 
     <section><h2>Open &amp; route cases</h2><div class="grid">
       <div class="card"><h3>Case router</h3><span class="keys">auto</span><a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=router#/queue">Open</a></div>
@@ -64,6 +65,15 @@
 function openScenario(url, feats) {
   window.open(url, '_blank', feats || 'width=1280,height=860');
 }
+</script>
+<script>
+// Whole card is a click target; the Open button/link inside still works on its own.
+document.addEventListener('click', function (e) {
+  var card = e.target.closest('.card');
+  if (!card || e.target.closest('.launch')) return;
+  var launch = card.querySelector('.launch');
+  if (launch) launch.click();
+});
 </script>
 </body>
 </html>
