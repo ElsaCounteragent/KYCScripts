@@ -21,25 +21,24 @@
 (function() {
     'use strict';
 
-    // Map for characters that don't normalize perfectly via standard Unicode decomposition
-    const charMap = {
-        'ı': 'i', 'İ': 'I', // Turkish dotless i and dotted I
-        'ğ': 'g', 'Ğ': 'G',
-        'ş': 's', 'Ş': 'S',
-        'ö': 'o', 'Ö': 'O',
-        'ç': 'c', 'Ç': 'C',
-        'ü': 'u', 'Ü': 'U',
-        'đ': 'd', 'Đ': 'D',
-        'ł': 'l', 'Ł': 'L',
-        'ß': 'ss', 'æ': 'ae', 'ø': 'o', 'å': 'a', 'Æ': 'Ae'
+       const charMap = {
+      'ı': 'i', 'İ': 'I',
+       'ğ': 'g', 'Ğ': 'G',
+      'ş': 's', 'Ş': 'S',
+      'ö': 'o', 'Ö': 'O',
+       'ç': 'c', 'Ç': 'C',
+       'ü': 'u', 'Ü': 'U',
+      'đ': 'd', 'Đ': 'D',
+      'ł': 'l', 'Ł': 'L',
+      'ø': 'o', 'Ø': 'O', 
+      'ß': 'ss', 'æ': 'ae', 'Æ': 'Ae', 'å': 'a'
     };
 
     function transliterate(str) {
-        // 1. Replace the manually mapped edge-case characters
-        let res = str.replace(/[ıİğĞşŞöÖçÇüÜđĐłŁßæøå]/g, match => charMap[match] || match);
-
-        // 2. Normalize the string to NFD (Canonical Decomposition) and strip out diacritical marks
-        return res.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        return str
+            .replace(/[^\x00-\x7F]/gu, ch => charMap[ch] ?? ch)
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
     }
 
     document.addEventListener('keydown', function(e) {
