@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Legacy Portal — KYCScripts demo</title>
-<link rel="stylesheet" href="simple.css">
-<script src="simple.js"></script>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>
@@ -127,39 +125,36 @@
   window.__portalParams = params;
   window.__loadDemoScripts('../../', params.get('scripts') || 'scopebridge,sanctionsfill');
 
-  function loadFirst(srcs, ok, fail) {
-    var i = 0;
-    (function next() {
-      if (i >= srcs.length) { fail(); return; }
-      var s = document.createElement('script');
-      s.src = srcs[i++];
-      s.onload = ok;
-      s.onerror = function () { s.remove(); next(); };
-      document.head.appendChild(s);
-    })();
+  var dir = location.pathname.replace(/[^/]*$/, '');   // this page's directory, any deploy base
+  function url(p){ return dir + p; }
+  function load(src, ok, err) {
+    var s = document.createElement('script');
+    s.src = src; s.onload = ok;
+    s.onerror = function(){ s.remove(); err(src); };
+    document.head.appendChild(s);
   }
-  function loadSeq(srcs, ok, fail) {
-    var i = 0;
-    (function next() {
-      if (i >= srcs.length) { ok(); return; }
-      var s = document.createElement('script');
-      s.src = srcs[i++];
-      s.onload = next;
-      s.onerror = fail;
-      document.head.appendChild(s);
-    })();
-  }
-  function fail() {
+  function fail(stage, src) {
     document.getElementById('bootOverlay').classList.add('hidden');
-    document.getElementById('angularNotice').classList.remove('hidden');
+    var n = document.getElementById('angularNotice');
+    n.classList.remove('hidden');
+    n.querySelector('p').textContent = 'Could not load ' + stage + ': ' + src +
+      '. Hard-refresh (Ctrl+Shift+R) or open a private window. Vendored copy: demo/portal/vendor/angular.min.js.';
   }
-  loadFirst([
-    'vendor/angular.min.js',
-    'https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js',
-    'https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js'
-  ], function () {
-    loadSeq(['app.js', 'templates.js', 'general.js'], function () { window.__bootPortal(); }, fail);
-  }, fail);
+  function bootApp() {
+    var files = ['app.js', 'templates.js', 'general.js'], i = 0;
+    (function next(){
+      if (i >= files.length) { window.__bootPortal(); return; }
+      var f = files[i++];
+      load(url(f) + '?v=1', next, function(src){ fail('portal script', src); });
+    })();
+  }
+  load(url('vendor/angular.min.js') + '?v=1.8.3', bootApp, function () {
+    load('https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js', bootApp, function () {
+      load('https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js', bootApp, function (src) {
+        fail('AngularJS', src);
+      });
+    });
+  });
 })();
 </script>
 </body>
