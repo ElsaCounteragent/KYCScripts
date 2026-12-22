@@ -14,7 +14,7 @@ const RAW_NOTE =
 
 async function bootPortal(page, url) {
   await page.goto(url);
-  await page.waitForSelector('#portalApp .card', { timeout: 45000 });
+  await page.locator('#portalApp .card:visible').first().waitFor({ timeout: 45000 });
 }
 
 test('Sanctions UI extracts within the context window and compiles a template', async ({ page }) => {
@@ -106,7 +106,7 @@ test('Context multi tool approves a standard requirement end to end', async ({ p
 
 test('Highlighter marks seeded and asynchronously injected risk flags', async ({ page }) => {
   await bootPortal(page, '/demo/portal/index.html?scripts=highlighter&scenario=highlighter#/compliance/profile/900123/signals');
-  await expect(page.locator('mark.alert-highlighter-mark').first()).toBeVisible();
+  await expect(page.locator('mark.alert-highlighter-mark:visible').first()).toBeVisible();
   const seeded = await page.locator('mark.alert-highlighter-mark').count();
   expect(seeded).toBeGreaterThan(5);
   await page.getByRole('button', { name: 'Inject note now' }).click();

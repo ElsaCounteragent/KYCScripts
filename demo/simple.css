@@ -70,3 +70,14 @@ body.simple-scenario .main{padding-bottom:130px!important;}
 #hud-clips .hud-clip{max-height:26px!important;}
 body.simple-scenario .main{padding-bottom:230px!important;}
 body.simple-scenario #app{padding-bottom:230px!important;}
+.timeline,.note-list,.notes-list{max-height:none!important;overflow:visible!important;}
+.side-col{display:block!important;}
+.side-col .card{padding:8px!important;margin-bottom:6px!important;}
+pre,code{display:block!important;}
+code{display:inline!important;}
+mark.alert-highlighter-mark{display:inline!important;visibility:visible!important;}
+.side-col,.inspector,.bench,.side-sec{display:block!important;}
+.inspector,.bench,.side-sec,.side-col .card{padding:8px!important;margin-bottom:6px!important;font-size:12px!important;}
+pre,code{display:block!important;}
+code{display:inline!important;}
+mark.alert-highlighter-mark{display:inline!important;visibility:visible!important;}
