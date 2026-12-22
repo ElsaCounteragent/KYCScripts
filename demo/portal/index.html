@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Legacy portal — AngularJS 1.8 demo</title>
 <link rel="stylesheet" href="portal.css">
-<link rel="stylesheet" href="../simple.css">
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>
@@ -127,34 +127,30 @@
   window.__portalParams = params;
   window.__loadDemoScripts('../../', params.get('scripts') || 'scopebridge,sanctionsfill');
 
-  var dir = location.pathname.replace(/[^/]*$/, '');   // this page's directory, any deploy base
-  function url(p){ return dir + p; }
+  function hideBoot() {
+    var o = document.getElementById('bootOverlay'); if (o) o.classList.add('hidden');
+    var n = document.getElementById('angularNotice'); if (n) n.classList.add('hidden');
+  }
+  function fail() {
+    var o = document.getElementById('bootOverlay'); if (o) o.classList.add('hidden');
+    var n = document.getElementById('angularNotice'); if (n) n.classList.remove('hidden');
+  }
   function load(src, ok, err) {
     var s = document.createElement('script');
     s.src = src; s.onload = ok;
-    s.onerror = function(){ s.remove(); err(src); };
+    s.onerror = function () { s.remove(); err(); };
     document.head.appendChild(s);
-  }
-  function fail(stage, src) {
-    document.getElementById('bootOverlay').classList.add('hidden');
-    var n = document.getElementById('angularNotice');
-    n.classList.remove('hidden');
-    n.querySelector('p').textContent = 'Could not load ' + stage + ': ' + src +
-      '. Hard-refresh (Ctrl+Shift+R) or open a private window. Vendored copy: demo/portal/vendor/angular.min.js.';
   }
   function bootApp() {
     var files = ['app.js', 'templates.js', 'general.js'], i = 0;
-    (function next(){
-      if (i >= files.length) { window.__bootPortal(); return; }
-      var f = files[i++];
-      load(url(f) + '?v=1', next, function(src){ fail('portal script', src); });
+    (function next() {
+      if (i >= files.length) { if (window.__bootPortal) window.__bootPortal(); hideBoot(); return; }
+      load(files[i++], next, fail);
     })();
   }
-  load(url('vendor/angular.min.js') + '?v=1.8.3', bootApp, function () {
+  load('vendor/angular.min.js', bootApp, function () {
     load('https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js', bootApp, function () {
-      load('https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js', bootApp, function (src) {
-        fail('AngularJS', src);
-      });
+      load('https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js', bootApp, fail);
     });
   });
 })();

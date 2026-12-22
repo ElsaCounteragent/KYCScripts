@@ -61,19 +61,9 @@
   </div>
 </div>
 <script>
-function bust(url) {
-  var h = url.indexOf('#');
-  var base = h === -1 ? url : url.slice(0, h);
-  var frag = h === -1 ? '' : url.slice(h);
-  return base + (base.indexOf('?') === -1 ? '?' : '&') + 'v=' + Date.now() + frag;
-}
 function openScenario(url, feats) {
-  window.open(bust(url), '_blank', feats || 'width=1280,height=860');
+  window.open(url, '_blank', feats || 'width=1280,height=860');
 }
-document.querySelectorAll('a.launch').forEach(function (a) {
-  var href = a.getAttribute('href');
-  if (href) a.setAttribute('href', bust(href));
-});
 </script>
 </body>
 </html>
