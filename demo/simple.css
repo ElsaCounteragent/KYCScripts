@@ -81,3 +81,5 @@ mark.alert-highlighter-mark{display:inline!important;visibility:visible!importan
 pre,code{display:block!important;}
 code{display:inline!important;}
 mark.alert-highlighter-mark{display:inline!important;visibility:visible!important;}
+.hidden,#bootOverlay.hidden,#angularNotice.hidden{display:none!important;}
+.nav-item svg,.menu-item svg,.btn svg,.icon-btn svg,.brand svg,.side-sec svg{width:16px!important;height:16px!important;flex:none;}

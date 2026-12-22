@@ -1,0 +1,8 @@
+{
+  "fullName": "Test Personsson",
+  "dob": "1990-02-14",
+  "country": "Romania",
+  "address": "Str. Exemplu 12, Bucharest",
+  "email": "test.personsson@example.invalid",
+  "customerSince": "2024-03-11"
+}

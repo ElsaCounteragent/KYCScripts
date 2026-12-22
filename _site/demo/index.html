@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KYCScripts — live demo</title>
+<style>
+  :root{color-scheme:light;--bg:#f4f5f7;--surface:#fff;--line:#d8dce1;--soft:#e5e7eb;--text:#1c1e21;--muted:#697077;--accent:#2f6feb;}
+  *{box-sizing:border-box;box-shadow:none;text-shadow:none;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  html,body{height:100%;}
+  body{margin:0;height:100vh;overflow:hidden;background:var(--bg);color:var(--text);font-size:14px;line-height:1.4;display:flex;flex-direction:column;}
+  .wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 18px;}
+  h1{font-size:16px;font-weight:600;margin:0;}
+  .sub{font-size:12px;color:var(--muted);margin:2px 0 6px;}
+  .groups{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;}
+  h2{font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin:0 0 4px;}
+  .grid{display:flex;flex-wrap:wrap;gap:6px;}
+  .card{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;}
+  .card h3{font-size:12.5px;font-weight:600;margin:0;max-width:175px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .keys{font-size:11px;color:var(--muted);white-space:nowrap;}
+  kbd{background:var(--soft);border:1px solid var(--line);border-radius:3px;padding:0 4px;font-size:11px;color:#444;}
+  .launch{margin-left:auto;background:var(--accent);color:#fff;border:0;border-radius:4px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>KYCScripts — live demo</h1>
+  <p class="sub">Mock CRM + AngularJS portal + backoffice,︊ synthetic data. Click <strong>Open</strong>, click the page once, then use the hotkey (or watch if "auto").</p>
+  <div class="groups">
+
+    <section><h2>Open &amp; route cases</h2><div class="grid">
+      <div class="card"><h3>Case router</h3><span class="keys">auto</span><a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=router#/queue">Open</a></div>
+      <div class="card"><h3>Auto-Open Reviews</h3><span class="keys">auto</span><a class="launch" target="_blank" rel="noopener" href="portal/index.html?scripts=autoopen&amp;scenario=autoopen#/profile/900123/overview">Open</a></div>
+      <div class="card"><h3>Queue Transfer</h3><span class="keys"><kbd>Alt</kbd>+<kbd>Y</kbd>/<kbd>H</kbd>/<kbd>U</kbd></span><a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=queue,note,sanctionsui#/case/900124">Open</a></div>
+      <div class="card"><h3>ID extract &amp; redirect</h3><span class="keys">auto · closes</span><button class="launch" onclick="openScenario('backoffice/index.html?scripts=idredirect#/compliance/review/900123?track=utm-77&src=queue','width=1100,height=780')">Open</button></div>
+      <div class="card"><h3>Element Auto-Clicker</h3><span class="keys">auto</span><a class="launch" target="_blank" rel="noopener" href="portal/index.html?scripts=elementclicker&amp;scenario=elementclicker#/compliance/profile/900123/requirements">Open</a></div>
+    </div></section>
+
+    <section><h2>Write notes &amp; templates</h2><div class="grid">
+      <div class="card"><h3>Verified Paste Loop &amp; Save Slam</h3><span class="keys"><kbd>Alt</kbd>+<kbd>V</kbd></span><a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=macro01,note,sanctionsui#/case/900123">Open</a></div>
+      <div class="card"><h3>Compliance Note</h3><span class="keys"><kbd>Alt</kbd>+<kbd>R</kbd></span><a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=note,sanctionsui#/case/900125">Open</a></div>
+      <div class="card"><h3>Cross-Frame Signal Relay</h3><span class="keys"><kbd>Alt</kbd>+<kbd>Q</kbd>/<kbd>A</kbd></span><a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=crossframe#/case/900123/split">Open</a></div>
+      <div class="card"><h3>Sanctions Extraction UI</h3><span class="keys"><kbd>Alt</kbd>+<kbd>G</kbd></span><a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=sanctionsui#/case/900126">Open</a></div>
+      <div class="card"><h3>Transliterator</h3><span class="keys"><kbd>Alt</kbd>+<kbd>T</kbd></span><a class="launch" target="_blank" rel="noopener" href="portal/index.html?scripts=transliterator&amp;scenario=transliterator#/compliance/profile/900123/signals">Open</a></div>
+    </div></section>
+
+    <section><h2>Fill forms &amp; set status</h2><div class="grid">
+      <div class="card"><h3>AngularJS Scope Bridge</h3><span class="keys"><kbd>Alt</kbd>+<kbd>W</kbd>/<kbd>S</kbd></span><a class="launch" target="_blank" rel="noopener" href="portal/index.html?scripts=scopebridge&amp;form=standard#/compliance/profile/900123/notes">Open</a></div>
+      <div class="card"><h3>Sanctions Autofill</h3><span class="keys"><kbd>Alt</kbd>+<kbd>E</kbd></span><a class="launch" target="_blank" rel="noopener" href="portal/index.html?scripts=sanctionsfill&amp;form=sanctions#/compliance/profile/900123/notes">Open</a></div>
+      <div class="card"><h3>Automated Translation</h3><span class="keys"><kbd>Alt</kbd>+<kbd>U</kbd>/<kbd>J</kbd></span><a class="launch" target="_blank" rel="noopener" href="portal/index.html?scripts=translation#/compliance/profile/900123/translation">Open</a></div>
+      <div class="card"><h3>Context multi tool</h3><span class="keys"><kbd>Ctrl</kbd>+<kbd>Q</kbd></span><a class="launch" target="_blank" rel="noopener" href="portal/index.html?scripts=multitool&amp;scenario=requirements#/compliance/profile/900123/requirements">Open</a></div>
+      <div class="card"><h3>Compliance Tag Automation</h3><span class="keys"><kbd>Alt</kbd>+<kbd>C</kbd></span><a class="launch" target="_blank" rel="noopener" href="portal/index.html?scripts=tagautomation&amp;scenario=tagautomation#/profile/900123/overview">Open</a></div>
+      <div class="card"><h3>Compliance level updater</h3><span class="keys">auto · closes</span><button class="launch" onclick="openScenario('portal/index.html?scripts=levelupdater&scenario=levelupdater#/profile/900123/overview','width=1180,height=840')">Open</button></div>
+    </div></section>
+
+    <section><h2>Flag risk &amp; restrict</h2><div class="grid">
+      <div class="card"><h3>Important text highlighter</h3><span class="keys">auto</span><a class="launch" target="_blank" rel="noopener" href="portal/index.html?scripts=highlighter&amp;scenario=highlighter#/compliance/profile/900123/signals">Open</a></div>
+      <div class="card"><h3>Automated Account Restriction</h3><span class="keys"><kbd>Alt</kbd>+<kbd>V</kbd></span><a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=restriction#/customer/900127">Open</a></div>
+    </div></section>
+
+  </div>
+</div>
+<script>
+function openScenario(url, feats) {
+  var u = url + (url.indexOf('?') === -1 ? '?' : '&') + 'v=' + Date.now();
+  window.open(u, '_blank', feats || 'width=1280,height=860');
+}
+document.querySelectorAll('a.launch').forEach(function (a) {
+  var href = a.getAttribute('href'), h = href.indexOf('#');
+  var base = h === -1 ? href : href.slice(0, h);
+  var frag = h === -1 ? '' : href.slice(h);
+  a.setAttribute('href', base + (base.indexOf('?') === -1 ? '?' : '&') + 'v=' + Date.now() + frag);
+});
+</script>
+</body>
+</html>

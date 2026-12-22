@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Portal boot diagnostic</title>
+<style>
+:root{--bg:#f4f5f7;--surface:#fff;--line:#d8dce1;--text:#1c1e21;--muted:#697077;--accent:#2f6feb;--ok:#1a7f37;--bad:#cf222e;}
+*{box-sizing:border-box;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font-size:13px;}
+h1{font-size:16px;margin:0 0 2px;} p.sub{color:var(--muted);margin:0 0 12px;}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden;}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:12px;}
+th{background:#eef0f2;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);}
+td.s{white-space:nowrap;font-weight:600;} .ok{color:var(--ok);} .bad{color:var(--bad);} .wait{color:var(--muted);}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px;white-space:pre-wrap;font-size:11px;max-height:220px;overflow:auto;}
+button{background:var(--accent);color:#fff;border:0;border-radius:4px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;margin:10px 6px 10px 0;}
+iframe{width:100%;height:260px;border:1px solid var(--line);border-radius:6px;background:#fff;}
+</style></head><body>
+<h1>Portal boot diagnostic</h1>
+<p class="sub">Runs the same checks against whichever origin this page is opened from.</p>
+<table><thead><tr><th style="width:230px">Check</th><th style="width:90px">Result</th><th>Detail</th></tr></thead><tbody id="rows"></tbody></table>
+<button id="copy">Copy report</button><button id="rerun">Re-run</button>
+<h3 style="font-size:12px;margin:8px 0 4px">Live portal in an iframe</h3>
+<iframe id="frame" title="portal"></iframe>
+<pre id="report">running…</pre>
+<script>
+(function(){
+  'use strict';
+  var rows=document.getElementById('rows'), lines=[];
+  function row(name,state,detail){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td></td><td class="s"></td><td></td>';
+    tr.children[0].textContent=name;
+    tr.children[1].textContent=state; tr.children[1].className='s '+(state==='OK'?'ok':state==='FAIL'?'bad':'wait');
+    tr.children[2].textContent=detail||'';
+    rows.appendChild(tr); lines.push(state.padEnd(5)+' '+name+' — '+(detail||''));
+  }
+  var dir=location.pathname.replace(/[^/]*$/,'');
+  var portal=dir+'portal/';
+  function abs(p){ return new URL(p,location.href).href; }
+
+  async function probe(label,u){
+    try{
+      var r=await fetch(u,{cache:'no-store'});
+      var t=await r.text();
+      row(label, r.ok?'OK':'FAIL', r.status+' · '+r.headers.get('content-type')+' · '+t.length+' bytes · '+u);
+      return r.ok;
+    }catch(e){ row(label,'FAIL',String(e)+' · '+u); return false; }
+  }
+
+  async function run(){
+    rows.innerHTML=''; lines=[];
+    row('Origin','OK',location.origin+location.pathname);
+    row('Computed portal dir','OK',portal);
+
+    var reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    var ctrl = navigator.serviceWorker && navigator.serviceWorker.controller;
+    row('Service worker', ctrl?'FAIL':'OK',
+        ctrl ? 'CONTROLLING this page: '+ctrl.scriptURL+' (scope '+(reg?reg.scope:'?')+')' : 'none controlling this page');
+    var keys = window.caches ? await caches.keys() : [];
+    row('Cache storage', keys.length?'FAIL':'OK', keys.length?keys.join(', '):'empty');
+
+    await probe('vendor/angular.min.js', portal+'vendor/angular.min.js');
+    await probe('app.js', portal+'app.js');
+    await probe('templates.js', portal+'templates.js');
+    await probe('general.js', portal+'general.js');
+    await probe('loader.js', dir+'loader.js');
+    await probe('gm-shim.js', dir+'gm-shim.js');
+    await probe('hud.js', dir+'hud.js');
+    await probe('simple.css', dir+'simple.css');
+    await probe('root userscript', abs('../../AngularJS%20Scope%20Bridge.js'));
+
+    await new Promise(function(res){
+      var s=document.createElement('script');
+      s.src=portal+'vendor/angular.min.js?probe='+Date.now();
+      s.onload=function(){
+        var v=window.angular&&window.angular.version&&window.angular.version.full;
+        row('AngularJS executes', v?'OK':'FAIL', v?('window.angular '+v):'script loaded but window.angular missing');
+        res();
+      };
+      s.onerror=function(){ row('AngularJS executes','FAIL','script tag errored: '+s.src); res(); };
+      document.head.appendChild(s);
+    });
+
+    var f=document.getElementById('frame');
+    f.src=portal+'index.html?scripts=scopebridge&probe='+Date.now()+'#/compliance/profile/900123/notes';
+    var t0=Date.now(), verdict=null;
+    while(Date.now()-t0<25000){
+      await new Promise(function(r){setTimeout(r,700);});
+      try{
+        var w=f.contentWindow, d=f.contentDocument;
+        var notice=d&&d.getElementById('angularNotice');
+        var overlay=d&&d.getElementById('bootOverlay');
+        var shown=notice&&!notice.classList.contains('hidden');
+        if(shown){ verdict='FAIL · notice: '+(notice.textContent||'').trim().slice(0,300); break; }
+        if(w.angular&&overlay&&overlay.classList.contains('hidden')){ verdict='OK · portal booted, angular '+w.angular.version.full; break; }
+      }catch(e){ verdict='FAIL · iframe access: '+e; break; }
+    }
+    row('Portal boot in iframe', verdict&&verdict.indexOf('OK')===0?'OK':'FAIL', verdict||'timed out after 25s');
+
+    document.getElementById('report').textContent=
+      'URL: '+location.href+'\nUA: '+navigator.userAgent+'\n\n'+lines.join('\n');
+  }
+  document.getElementById('copy').onclick=function(){
+    navigator.clipboard.writeText(document.getElementById('report').textContent);
+    this.textContent='Copied';
+  };
+  document.getElementById('rerun').onclick=run;
+  run();
+})();
+</script></body></html>

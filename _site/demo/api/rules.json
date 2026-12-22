@@ -1,0 +1,6 @@
+{
+  "rules": [
+    { "id": "CR-201", "app": "Standard Review", "reason": "Periodic review", "ts": "07:55" },
+    { "id": "CR-202", "app": "Enhanced Review", "reason": "Sanctions re-screen", "ts": "07:58" }
+  ]
+}
