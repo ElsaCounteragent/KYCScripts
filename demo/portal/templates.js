@@ -298,16 +298,17 @@ angular.module('portalApp').run(['$templateCache', function ($templateCache) {
     </div>
     <div class="card">
       <div class="card-title">Analyst notes <span class="pill info">live</span></div>
-      <div class="sig-controls">
+      <div class="sig-controls" ng-if="(ctrl.scriptKeys || '').indexOf('highlighter') !== -1">
         <label><input type="checkbox" ng-model="ctrl.autoInject"> Auto-inject</label>
         <button class="btn sm" ng-click="ctrl.injectNow()">Inject note now</button>
       </div>
+      <p class="sub" ng-if="(ctrl.scriptKeys || '').indexOf('highlighter') === -1">Analyst-note injection belongs to the highlighter scenario, not this one. Open "Important text highlighter" from the launcher to use these controls.</p>
       <div class="signal-note" ng-repeat="n in ctrl.signalNotes"><time>{{n.t}}</time><span>{{n.text}}</span></div>
     </div>
   </div>
   <div class="card">
     <div class="card-title">Transliteration samples</div>
-    <p class="lede" style="margin-bottom:12px">Copy a name, press <kbd>Alt</kbd>+<kbd>T</kbd>, and paste it into the prompt. Turkish, Nordic and Polish characters normalize to ASCII for the legacy backend.</p>
+    <p class="lede" style="margin-bottom:12px">Copy a name, press <kbd>Alt</kbd>+<kbd>T</kbd> to open the browser prompt, then paste the name into that prompt and press OK. The ASCII result is copied to your clipboard. Turkish, Nordic and Polish characters normalize to ASCII for the legacy backend.</p>
     <div class="sample-row"><span class="grow">Şerife Ğündoğdu</span><button class="btn sm ghost" ng-click="ctrl.copyText('Şerife Ğündoğdu')">Copy</button></div>
     <div class="sample-row"><span class="grow">Łukasz Ćwiąkała</span><button class="btn sm ghost" ng-click="ctrl.copyText('Łukasz Ćwiąkała')">Copy</button></div>
     <div class="sample-row"><span class="grow">Ærø Skovgård</span><button class="btn sm ghost" ng-click="ctrl.copyText('Ærø Skovgård')">Copy</button></div>

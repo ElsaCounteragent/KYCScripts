@@ -367,10 +367,10 @@
         'Toggle auto-inject or press "Inject note now" to drive it manually.',
         'Different flags use different colors (amber / green / red).'], fixtures: [] },
       transliterator: { title: 'ASCII Transliterator', steps: [
-        'Copy an international name from the samples below.',
-        'Press Alt+T and paste it into the prompt.',
-        'Turkish / Nordic / Polish characters are normalized to ASCII.',
-        'The result lands in the clipboard mirror.'], fixtures: [] }
+        'Copy one international name from the samples card (select it, then Ctrl+C).',
+        'Press Alt+T. A browser prompt dialog opens on top of the page.',
+        'Paste the name you copied into that prompt and press OK.',
+        'The script returns the ASCII version to your clipboard; read it in the clipboard mirror below.'], fixtures: [] }
     };
     function applyRoute() {
       var r = parseHash();
