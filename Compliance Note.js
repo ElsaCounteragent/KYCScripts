@@ -48,36 +48,37 @@
         const overlay = document.createElement('div');
         Object.assign(overlay.style, {
             position: 'fixed', top: '0', left: '0', width: '100vw', height: '100vh',
-            backgroundColor: 'rgba(10, 15, 20, 0.8)', backdropFilter: 'blur(5px)',
+            backgroundColor: 'rgba(28, 30, 33, 0.35)', backdropFilter: 'none',
             zIndex: '999999', display: 'none', justifyContent: 'center', alignItems: 'center',
             fontFamily: '"Segoe UI", system-ui, sans-serif'
         });
 
         const modal = document.createElement('div');
         Object.assign(modal.style, {
-            backgroundColor: '#1e2227', color: '#abb2bf', padding: '24px', borderRadius: '12px',
-            width: '600px', maxWidth: '90%', boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
+            backgroundColor: '#fff', color: '#1c1e21', padding: '24px', borderRadius: '6px', border: '1px solid #d8dce1',
+            width: '600px', maxWidth: '90%', boxShadow: '0 4px 14px rgba(28,30,33,.14)',
             display: 'flex', flexDirection: 'column', gap: '16px'
         });
 
         const title = document.createElement('h2');
         title.innerText = 'Compliance Template Synthesizer';
-        Object.assign(title.style, { margin: '0', color: '#61afef', fontSize: '18px', fontWeight: '600' });
+        Object.assign(title.style, { margin: '0', color: '#1c1e21', fontSize: '18px', fontWeight: '600' });
 
         const textarea = document.createElement('textarea');
         textarea.id = 'compliance-input-text';
         textarea.placeholder = 'Paste raw notes here...';
         Object.assign(textarea.style, {
-            width: '100%', height: '220px', backgroundColor: '#282c34', color: '#e5c07b',
-            border: '1px solid #3e4451', borderRadius: '6px', padding: '12px', boxSizing: 'border-box',
-            fontFamily: '"Fira Code", monospace', fontSize: '13px', resize: 'vertical', outline: 'none'
+            width: '100%', height: '220px', backgroundColor: '#fff', color: '#1c1e21',
+            border: '1px solid #b6bdc6', borderRadius: '4px', padding: '12px', boxSizing: 'border-box',
+            fontFamily: 'ui-monospace, Consolas, monospace', fontSize: '13px', resize: 'vertical', outline: 'none'
         });
 
         const btnContainer = document.createElement('div');
         Object.assign(btnContainer.style, { display: 'flex', justifyContent: 'flex-end', gap: '12px' });
 
-        const closeBtn = createButton('Close', '#4b5263', '#fff');
-        const copyBtn = createButton('Synthesize & Copy', '#98c379', '#282c34');
+        const closeBtn = createButton('Close', '#fff', '#1c1e21');
+        const copyBtn = createButton('Synthesize & Copy', '#2f6feb', '#fff');
+        copyBtn.style.borderColor = '#2f6feb';
 
         btnContainer.appendChild(closeBtn);
         btnContainer.appendChild(copyBtn);
@@ -112,7 +113,7 @@
             const originalText = btn.innerText;
             const originalBg = btn.style.backgroundColor;
             btn.innerText = 'Copied to Clipboard!';
-            btn.style.backgroundColor = '#61afef';
+            btn.style.backgroundColor = '#1a7f37';
             setTimeout(() => {
                 btn.innerText = originalText;
                 btn.style.backgroundColor = originalBg;
@@ -128,8 +129,8 @@
         const btn = document.createElement('button');
         btn.innerText = text;
         Object.assign(btn.style, {
-            padding: '8px 16px', cursor: 'pointer', backgroundColor: bg, color: color,
-            border: 'none', borderRadius: '6px', fontSize: '14px', fontWeight: 'bold', transition: 'opacity 0.2s'
+            padding: '6px 12px', cursor: 'pointer', backgroundColor: bg, color: color,
+            border: '1px solid #b6bdc6', borderRadius: '4px', fontSize: '13px', fontWeight: '600', transition: 'opacity 0.2s'
         });
         btn.onmouseover = () => {btn.style.opacity = '0.8'};
         btn.onmouseout = () => {btn.style.opacity = '1'};

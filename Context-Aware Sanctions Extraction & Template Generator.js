@@ -25,29 +25,30 @@
     GM_addStyle(`
         #sanctions-ui-container {
             position: fixed; bottom: 20px; right: 20px; width: 420px;
-            background: rgba(10, 15, 30, 0.97); border: 1px solid #00ffcc;
-            border-radius: 8px; color: #00ffcc;
-            font-family: 'Courier New', Courier, monospace;
-            z-index: 999999; box-shadow: 0 0 15px rgba(0,255,204,0.3);
+            background: #fff; border: 1px solid #d8dce1;
+            border-radius: 6px; color: #1c1e21;
+            font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            z-index: 999999; box-shadow: 0 4px 14px rgba(28,30,33,.14);
             display: none; flex-direction: column; font-size: 13px;
         }
         #sanctions-ui-header {
-            background: #003322; padding: 10px; border-bottom: 1px solid #00ffcc;
-            border-radius: 8px 8px 0 0; display: flex; justify-content: space-between;
-            align-items: center; font-weight: bold;
+            background: #f4f5f7; padding: 10px; border-bottom: 1px solid #d8dce1;
+            border-radius: 6px 6px 0 0; display: flex; justify-content: space-between;
+            align-items: center; font-weight: 600;
         }
         #sanctions-ui-body { padding: 15px; display: flex; flex-direction: column; gap: 10px; max-height: 75vh; overflow-y: auto; }
         .form-group { display: flex; flex-direction: column; }
-        .form-group label { margin-bottom: 3px; font-size: 11px; text-transform: uppercase; }
+        .form-group label { margin-bottom: 3px; font-size: 11px; text-transform: uppercase; color: #697077; }
         .input-field {
-            background: #05101a; border: 1px solid #006644; color: #e0ffff;
-            padding: 6px; border-radius: 4px; outline: none; font-family: monospace;
+            background: #fff; border: 1px solid #b6bdc6; color: #1c1e21;
+            padding: 6px 9px; border-radius: 4px; outline: none; font-family: ui-monospace, Consolas, monospace;
         }
+        .input-field:focus { border-color: #2f6feb; }
         .btn-primary {
-            background: #004d33; color: #00ffcc; border: 1px solid #00ffcc;
-            padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;
+            background: #2f6feb; color: #fff; border: 1px solid #2f6feb;
+            padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: 600;
         }
-        .btn-primary:hover { background: #00ffcc; color: #000; }
+        .btn-primary:hover { background: #2558c4; border-color: #2558c4; color: #fff; }
     `);
 
     const SANCTIONS_REGIONS = [
@@ -104,8 +105,8 @@
     container.id = 'sanctions-ui-container';
     container.innerHTML = `
         <div id="sanctions-ui-header">
-            <span>Terminal :: Sanctions Autologger v2</span>
-            <span class="close-btn" id="close-btn" style="cursor:pointer;color:#ff3366;">X</span>
+            <span>Sanctions Autologger</span>
+            <span class="close-btn" id="close-btn" style="cursor:pointer;color:#697077;">X</span>
         </div>
         <div id="sanctions-ui-body">
             <div class="form-group">

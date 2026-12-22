@@ -38,11 +38,11 @@
     // before each test so the global regex does not skip matches across text nodes.
     const regex = new RegExp('\\b(' + keywords.join('|') + ')\\b', 'gi');
 
-    const defaultStyle = 'background-color: #ff0000 !important; color: #ffffff !important; font-weight: 900 !important; padding: 2px 6px !important; border-radius: 4px !important; box-shadow: 0 0 8px rgba(255,0,0,0.8) !important; text-transform: uppercase;';
+    const defaultStyle = 'background-color: #ffebe9 !important; color: #cf222e !important; font-weight: 600 !important; padding: 1px 5px !important; border: 1px solid #ffc1bc !important; border-radius: 3px !important;';
 
     const customStyles = {
-        'PENDING MANUAL REVIEW': 'background-color: #ffcc00 !important; color: #000000 !important; font-weight: 900 !important; padding: 2px 6px !important; border-radius: 4px !important; box-shadow: 0 0 8px rgba(255,204,0,0.8) !important; text-transform: uppercase;',
-        'VERIFIED NOT APPROVED': 'background-color: #00e676 !important; color: #000000 !important; font-weight: 900 !important; padding: 2px 6px !important; border-radius: 4px !important; box-shadow: 0 0 8px rgba(0,230,118,0.8) !important; text-transform: uppercase;'
+        'PENDING MANUAL REVIEW': 'background-color: #fff8c5 !important; color: #9a6700 !important; font-weight: 600 !important; padding: 1px 5px !important; border: 1px solid #eed888 !important; border-radius: 3px !important;',
+        'VERIFIED NOT APPROVED': 'background-color: #dafbe1 !important; color: #1a7f37 !important; font-weight: 600 !important; padding: 1px 5px !important; border: 1px solid #aceebb !important; border-radius: 3px !important;'
     };
 
     function scanAndHighlight() {

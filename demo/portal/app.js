@@ -193,7 +193,7 @@
       ctrl.selectedReq.reviews.push({ status: name + (status === 9 ? ' — ' + ctrl.nameOf(ctrl.subReasons, sub) : ''), ts: now() });
       sc.newQStatus = null; sc.subReason = null;
       ctrl.qEdit = false;
-      logActivity('Questionnaire ' + ctrl.selectedReq.id + ' → ' + name);
+      logActivity('Questionnaire ' + ctrl.selectedReq.id + ' -> ' + name);
       toast('Questionnaire status saved: ' + name);
     };
     ctrl.openReviewModal = function () {
@@ -207,7 +207,7 @@
       ctrl.selectedReq.status = name;
       ctrl.selectedReq.reviews.push({ status: name, ts: now() });
       ctrl.reviewModal.open = false; ctrl.newReviewStatus = null;
-      logActivity('Review added to ' + ctrl.selectedReq.id + ' → ' + name);
+      logActivity('Review added to ' + ctrl.selectedReq.id + ' -> ' + name);
       toast('Review recorded: ' + name);
     };
 
@@ -220,7 +220,7 @@
     ctrl.closeTier = function () { ctrl.tierModal.open = false; };
     ctrl.saveTier = function () {
       ctrl.profile.tier = ctrl.tierDraft; ctrl.tierModal.open = false;
-      logActivity('Compliance tier updated → ' + ctrl.profile.tier);
+      logActivity('Compliance tier updated -> ' + ctrl.profile.tier);
       toast('Compliance tier updated: ' + ctrl.profile.tier);
       if (ctrl.bench.reloadSave) { location.reload(); }
     };
@@ -333,15 +333,15 @@
       requirements: { title: 'Context multi tool', steps: [
         'Click a requirement row to select it.',
         'Press Ctrl+Q (Ctrl, not Cmd, on macOS).',
-        'Questionnaire rows: switch the answer scenario in the Demo bench — typo → Approved, new ID → no action, can\'t remember → NotRelevant + Invalid answer.',
-        'Standard rows: Add review → Approved → OK, fully automated.',
+        'Questionnaire rows: switch the answer scenario in the Demo bench — typo -> Approved, new ID -> no action, can\'t remember -> NotRelevant + Invalid answer.',
+        'Standard rows: Add review -> Approved -> OK, fully automated.',
         'Status pills and review history update live.'], fixtures: [] },
       overview: { title: 'Profile overview', steps: [
         'Manual flows here are fully working: edit the compliance tier and open review items.',
         'Auto-Open Reviews and the Compliance level updater automate this page.'], fixtures: [] },
       general: { title: 'General info', steps: [
         'Edit and save profile fields; add or remove compliance rules (with undo).',
-        'The rules modal is the Compliance Tag Automation target — network-idle instrumentation arrives in pass 4.'], fixtures: [] },
+        'The rules modal is the Compliance Tag Automation target: Add rule, pick a reason, save.'], fixtures: [] },
       signals: { title: 'Risk signals', steps: [
         'The highlighter scans text nodes with a TreeWalker and marks risk flags.',
         'Analyst notes inject asynchronously — the debounced MutationObserver picks them up.',

@@ -1,8 +1,10 @@
 /* Mock CRM layout. Tokens + shared primitives: ../base.css */
-.topbar{display:flex;gap:14px;align-items:center;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
-.topbar .brand{font-weight:700}
+.topbar{display:flex;gap:6px;align-items:center;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar .brand{font-weight:700;margin-right:8px}
+.topbar a{padding:4px 9px;border-radius:4px;text-decoration:none}
+.topbar a:hover{background:var(--soft)}
 .topbar .badge{margin-left:auto}
-#app{max-width:860px;margin:16px auto;padding:0 16px 220px}
+#app{max-width:860px;margin:16px auto;padding:0 16px 32px}
 body.frame{background:var(--surface);padding:10px}
 body.frame #app{max-width:none;margin:0;padding:0}
 .chk{color:var(--muted);font-size:12px}
@@ -21,5 +23,6 @@ table.queue th{color:var(--muted);font-weight:600;font-size:12px}
 .modal-overlay{position:fixed;inset:0;background:rgba(28,30,33,.35);z-index:6500;display:flex;align-items:center;justify-content:center}
 .modal-dialog{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;min-width:320px;max-width:420px;box-shadow:var(--shadow)}
 .modal-title{font-weight:600;margin-bottom:8px}
-.toast{position:fixed;top:56px;right:16px;z-index:6600;background:var(--accent);color:#fff;border-radius:4px;padding:8px 14px}
+.toast{position:fixed;left:16px;bottom:16px;z-index:6600;background:var(--accent);color:#fff;border-radius:4px;padding:8px 14px}
 iframe{background:var(--surface);border:1px solid var(--line);border-radius:4px}
+@media (min-width:1100px){body.has-hud #app{margin-right:392px}}

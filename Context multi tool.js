@@ -228,7 +228,7 @@
             const selectedReq = document.querySelector('.selected-requirement');
             const highlightRequirement = () => {
                  selectedReq.style.transition = 'background-color 0.3s';
-                 selectedReq.style.backgroundColor = '#d4edda';
+                 selectedReq.style.backgroundColor = '#dafbe1';
                 setTimeout(() => { selectedReq.style.backgroundColor = ''; }, 600);
             };
             

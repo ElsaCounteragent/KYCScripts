@@ -15,9 +15,9 @@ angular.module('portalApp').run(['$templateCache', function ($templateCache) {
   <div class="card">
     <div class="card-title">New internal note <span class="pill info">{{ctrl.formVariant}} form</span></div>
     <div class="cascade">
-      <span class="cstep" ng-class="{lit: ctrl.note.dept !== null}"><i></i>Dept</span><span class="carrow">→</span>
-      <span class="cstep" ng-class="{lit: ctrl.note.team !== null}"><i></i>Team</span><span class="carrow">→</span>
-      <span class="cstep" ng-class="{lit: ctrl.note.category !== null}"><i></i>Category</span><span class="carrow">→</span>
+      <span class="cstep" ng-class="{lit: ctrl.note.dept !== null}"><i></i>Dept</span><span class="carrow">-></span>
+      <span class="cstep" ng-class="{lit: ctrl.note.team !== null}"><i></i>Team</span><span class="carrow">-></span>
+      <span class="cstep" ng-class="{lit: ctrl.note.category !== null}"><i></i>Category</span><span class="carrow">-></span>
       <span class="cstep" ng-class="{lit: ctrl.note.disposition !== null}"><i></i>Disposition</span>
     </div>
     <div class="field"><label>Department</label>
@@ -119,7 +119,7 @@ angular.module('portalApp').run(['$templateCache', function ($templateCache) {
         <option value="77">Romanian (RO)</option><option value="45">French (FR)</option>
       </select></div>
     <div class="field"><label>Translation text</label><textarea id="translation-text" rows="4" ng-model="ctrl.review.text"></textarea></div>
-    <div class="model-strip">model → status: {{ctrl.review.status || '—'}} · language: {{ctrl.selectedLanguageId || '—'}} · chars: {{ctrl.review.text.length || 0}}</div>
+    <div class="model-strip">model -> status: {{ctrl.review.status || '—'}} · language: {{ctrl.selectedLanguageId || '—'}} · chars: {{ctrl.review.text.length || 0}}</div>
     <div class="actions">
       <button class="btn ghost" ng-click="ctrl.closeTranslation()">Cancel</button>
       <button id="review-submit-btn" class="btn primary" ng-click="ctrl.submitTranslation()"
@@ -139,7 +139,7 @@ angular.module('portalApp').run(['$templateCache', function ($templateCache) {
 </div>
 <div style="margin-bottom:14px">
   <span ng-if="ctrl.workflowLinks.length == 1" class="workflow-chip" ng-click="ctrl.runWorkflow()">
-    <span ng-show="!ctrl.workflowObj.openAction">▶ {{ctrl.workflowLinks[0].label}}</span>
+    <span ng-show="!ctrl.workflowObj.openAction">{{ctrl.workflowLinks[0].label}}</span>
     <span ng-show="ctrl.workflowObj.openAction">waiting for workflow action…</span>
   </span>
 </div>
@@ -241,15 +241,15 @@ angular.module('portalApp').run(['$templateCache', function ($templateCache) {
   </div>
   <div class="card">
     <div class="card-title">Quick menu</div>
-    <div class="menu-item" id="menuPaymentMethods" ng-click="ctrl.paymentMethods()">💳 Payment methods</div>
-    <div class="menu-item" ng-click="ctrl.openReview({tab:'notes'})">📝 Note composer</div>
-    <div class="menu-item" ng-click="ctrl.openReview({tab:'requirements'})">✅ Requirements</div>
+    <div class="menu-item" id="menuPaymentMethods" ng-click="ctrl.paymentMethods()">Payment methods</div>
+    <div class="menu-item" ng-click="ctrl.openReview({tab:'notes'})">Note composer</div>
+    <div class="menu-item" ng-click="ctrl.openReview({tab:'requirements'})">Requirements</div>
   </div>
   <div class="card">
     <div class="card-title">Open review items</div>
     <div class="details" ng-repeat="item in ctrl.reviewItems">
       <h3 class="section-header">{{item.ctx}}</h3>
-      <a ng-click="ctrl.openReview(item)">Open review →</a>
+      <a ng-click="ctrl.openReview(item)">Open review -></a>
     </div>
   </div>
   <div class="card">
