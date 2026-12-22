@@ -21,25 +21,29 @@
 (function() {
     'use strict';
 
-    // Map for characters that don't normalize perfectly via standard Unicode decomposition
-    const charMap = {
-      'ı': 'i', 'İ': 'I',
-       'ğ': 'g', 'Ğ': 'G',
-      'ş': 's', 'Ş': 'S',
-      'ö': 'o', 'Ö': 'O',
-       'ç': 'c', 'Ç': 'C',
-       'ü': 'u', 'Ü': 'U',
-      'đ': 'd', 'Đ': 'D',
-      'ł': 'l', 'Ł': 'L',
-      'ø': 'o', 'Ø': 'O', 
-      'ß': 'ss', 'æ': 'ae', 'Æ': 'Ae', 'å': 'a'
-    };
+const charMap = {
+  'ı':'i','İ':'I','ğ':'g','Ğ':'G','ş':'s','Ş':'S',
+  'ö':'o','Ö':'O','ç':'c','Ç':'C','ü':'u','Ü':'U',
+  'đ':'d','Đ':'D','ł':'l','Ł':'L','ø':'o','Ø':'O',
+  'ß':'ss','æ':'ae','Æ':'Ae','å':'a','Å':'A',
+  'ӕ':'ae','Ӕ':'Ae'
+};
 
     function transliterate(str) {
-        return str
-            .replace(/[^\x00-\x7F]/gu, ch => charMap[ch] ?? ch)
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '');
+    const clean = str
+        .normalize('NFC')                             
+        .replace(/[^\x00-\x7F]/gu, ch => charMap[ch] ?? ch)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+    const leftovers = [...clean].filter(ch => ch.codePointAt(0) > 0x7F);
+    if (leftovers.length) {
+        const report = leftovers.map(ch =>
+        `"${ch}" U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')}`
+        ).join(', ');
+        throw new Error(`Untransliterable character(s): ${report}`);
+    }
+    return clean;
     }
 
     document.addEventListener('keydown', function(e) {
