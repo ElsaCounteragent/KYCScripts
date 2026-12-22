@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KYCScripts — KYC workflow automation demo</title>
+<style>
+:root{--bg:#f4f5f7;--surface:#fff;--line:#d8dce1;--text:#1c1e21;--muted:#697077;--accent:#2f6feb;}
+*{box-sizing:border-box;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+html,body{height:100%;}
+body{margin:0;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--text);}
+main{width:min(680px,92vw);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:26px 30px;}
+h1{font-size:22px;font-weight:600;margin:0 0 6px;}
+p{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--muted);}
+p.lead{color:var(--text);font-size:15px;}
+dl{display:flex;gap:28px;margin:0 0 4px;padding:0;}
+dt{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);}
+dd{margin:2px 0 0;font-size:18px;font-weight:600;}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 14px;}
+a.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:5px;padding:10px 18px;font-size:14px;font-weight:600;}
+a.btn.secondary{background:var(--surface);color:var(--text);border:1px solid var(--line);}
+small{display:block;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;line-height:1.5;}
+</style>
+</head>
+<body>
+<main>
+  <h1>KYCScripts</h1>
+  <p class="lead">18 browser automations for repetitive KYC / AML review work, running live against a mock CRM.</p>
+  <p>The demo reproduces the awkward interfaces these scripts were written for: paste-only editors, delayed modals, cascading dropdowns, embedded frames. Every script runs unmodified. All data is synthetic.</p>
+  <dl>
+    <div><dt>Scripts</dt><dd>18</dd></div>
+    <div><dt>Automated checks</dt><dd>19</dd></div>
+    <div><dt>Setup needed</dt><dd>None</dd></div>
+  </dl>
+  <div class="actions">
+    <a class="btn" href="demo/">Open the demo</a>
+    <a class="btn secondary" href="https://github.com/ElsaCounteragent/KYCScripts#readme">Read the README</a>
+    <a class="btn secondary" href="https://github.com/ElsaCounteragent/KYCScripts/blob/main/docs/INTEGRATION.md">Manual test checklist</a>
+  </div>
+  <small>Best in desktop Chrome or Edge — the paste macros use synthetic clipboard events. Nothing here approves an account; a human makes every final decision.</small>
+</main>
+</body>
+</html>
