@@ -97,9 +97,9 @@ window.MockRestriction = (function () {
       var host = modal.querySelector('#rxShadowHost');
       var sr = host.attachShadow({ mode: 'open' });
       sr.innerHTML =
-        '<style>.rx-check{display:flex;align-items:center;gap:9px;padding:8px 10px;background:#070c14;' +
-        'border:1px solid #ff5470;border-radius:8px;margin-bottom:10px;font:13px system-ui,sans-serif;color:#ffd9e2;cursor:pointer}' +
-        '.tag{margin-left:auto;font-size:10px;color:#ff5470;letter-spacing:.08em}</style>' +
+        '<style>.rx-check{display:flex;align-items:center;gap:9px;padding:8px 10px;background:#fff;' +
+        'border:1px solid #d8dce1;border-radius:8px;margin-bottom:10px;font:13px system-ui,sans-serif;color:#1c1e21;cursor:pointer}' +
+        '.tag{margin-left:auto;font-size:10px;color:#1c1e21;letter-spacing:.08em}</style>' +
         '<label class="rx-check"><input type="checkbox" data-testid="is-critical-alert"> Critical alert' +
         '<span class="tag">SHADOW DOM</span></label>';
 

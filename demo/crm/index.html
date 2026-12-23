@@ -23,5 +23,24 @@
   <script src="restriction.js"></script>
   <script src="../loader.js"></script>
   <script src="app.js"></script>
+<script>
+// rx-shadow-light: flatten the restriction modal's Shadow DOM option to the plain theme.
+(function () {
+  var LIGHT = `:host{display:block;font:13px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1c1e21}
+*{box-sizing:border-box;background:#fff !important;color:#1c1e21 !important;border-color:#d8dce1 !important;box-shadow:none !important;text-shadow:none !important}
+label,[class*=option],[class*=check],.rx-check,.card{display:flex;align-items:center;gap:9px;padding:8px 10px;background:#f4f5f7 !important;border:1px solid #d8dce1 !important;border-radius:4px;margin-bottom:10px;font-size:12px;cursor:pointer}
+input[type=checkbox]{width:16px !important;height:16px !important;accent-color:#2f6feb;flex:none}
+small,.hint,.sub{color:#697077 !important}`;
+  function dress(host) {
+    var sr = host.shadowRoot;
+    if (!sr || sr.getElementById('rx-light')) return;
+    var s = document.createElement('style');
+    s.id = 'rx-light'; s.textContent = LIGHT; sr.appendChild(s);
+  }
+  function scan() { document.querySelectorAll('#rxShadowHost').forEach(dress); }
+  new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
+  scan();
+})();
+</script>
 </body>
 </html>

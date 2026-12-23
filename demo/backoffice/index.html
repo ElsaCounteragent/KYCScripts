@@ -63,9 +63,10 @@
   document.getElementById('scriptBadge').textContent = 'scripts: ' + keys;
   if (window.__hudInit) {
     window.__hudInit({ title: 'ID extract & redirect  [' + keys + ']', steps: [
-      'The extractor parses the entity ID from the dirty URL (ignores ?query and #fragment).',
-      'It opens the portal overview in a 1200×800 window.',
-      'This backoffice tab then closes itself (window.close is allowed because it was script-opened).'], fixtures: [] });
+        'The script reads the case ID out of this messy web address, ignoring the extra tracking bits.',
+        'It opens the portal overview in a new window.',
+        'This tab then closes itself, which is allowed because the launcher opened it.'
+      ], fixtures: [] });
   }
   window.__loadDemoScripts('../../', keys, function () {
     var s = document.getElementById('state');

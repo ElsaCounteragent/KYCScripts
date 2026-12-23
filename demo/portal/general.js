@@ -18,12 +18,12 @@ angular.module('portalApp').run(['$templateCache', function ($templateCache) {
       window.__hudInit({
         title: 'Compliance Tag Automation  [' + (params.get('scripts') || '') + ']',
         steps: [
-          'Start here on the overview, then press Alt+C.',
-          'The script routes to General info and waits for network idle — watch the in-flight counter.',
-          'It clicks Add rule, waits again for the modal-init API, then sets the application.',
-          'It focuses the reason field, picks a portaled mat-option and clicks the save icon.',
-          'Raise API latency to make the network-idle wait obvious.'
-        ],
+        'Start on the overview, then press Alt+C.',
+        'The script goes to General info and waits for the page to finish loading.',
+        'It clicks Add rule, waits for the form to be ready, then picks the application.',
+        'It fills the reason field, picks an option from the list and clicks save.',
+        'Raise the API latency to make the waiting easier to see.'
+      ],
         fixtures: []
       });
     }

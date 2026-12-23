@@ -204,7 +204,7 @@
     body.appendChild(el('div', 'hud-sub', 'How to test this scenario'));
 
     var srcSteps = scenario.steps || [];
-    var texts = ['Click anywhere on the page once so hotkeys and clipboard access work.'].concat(srcSteps);
+    var texts = ['Click anywhere on the page once so the keyboard shortcuts and clipboard work.'].concat(srcSteps);
     var map = CHECKS[title] || [];
     checks = [CLICK];
     for (var i = 0; i < srcSteps.length; i++) checks.push(map[i] || null);
@@ -225,7 +225,7 @@
     updateProgress();
 
     if (scenario.fixtures && window.FIXTURES) {
-      body.appendChild(el('div', 'hud-sub', 'Seed clipboard (then paste into the target field)'));
+      body.appendChild(el('div', 'hud-sub', 'Copy a sample (then paste it into the field)'));
       scenario.fixtures.forEach(function (f) {
         var b = el('button', 'hud-btn', f.label);
         b.onclick = function () {
@@ -242,12 +242,12 @@
       });
     }
 
-    body.appendChild(el('div', 'hud-sub', 'Clipboard mirror (last 3 writes)'));
+    body.appendChild(el('div', 'hud-sub', 'Clipboard (last 3 copies)'));
     var clipsBox = el('div'); clipsBox.id = 'hud-clips'; body.appendChild(clipsBox);
-    body.appendChild(el('div', 'hud-sub', 'Event log'));
+    body.appendChild(el('div', 'hud-sub', 'Activity log'));
     var logBox = el('div'); logBox.id = 'hud-log'; body.appendChild(logBox);
 
-    var reset = el('button', 'hud-btn hud-reset', 'Reset demo state (GM storage + session + reload)');
+    var reset = el('button', 'hud-btn hud-reset', 'Reset demo (clear saved state and reload)');
     reset.onclick = function () {
       Object.keys(localStorage).forEach(function (k) {
         if (k.indexOf('__gm_demo__') === 0) localStorage.removeItem(k);
@@ -257,7 +257,7 @@
     };
     body.appendChild(reset);
     body.appendChild(el('div', 'hud-note',
-      'Run one scenario tab at a time: GM storage is shared across tabs, exactly like Tampermonkey.'));
+      'Run one scenario at a time: saved state is shared between open tabs.'));
 
     hud.appendChild(head); hud.appendChild(body);
     document.body.appendChild(hud);

@@ -318,59 +318,70 @@
     var TAB_SCENARIO = { notes: 'notes', translation: 'translation', requirements: 'requirements', overview: 'overview', general: 'general', signals: 'signals' };
     var SCENARIOS = {
       notes: { title: 'Note composer', steps: [
-        'Scope Bridge uses the Standard form; Sanctions Autofill uses the Sanctions form — switch in the Demo bench.',
-        'Alt+W: paste the bridge sample into the first prompt, then a reference ID (e.g. 555123). Alt+S skips the first prompt.',
-        'Alt+E: seed a sanctions fixture, then press Alt+E and allow clipboard read.',
-        'Dependent options only render after a real digest — raise Cascade latency to watch the scripts poll.',
-        'Scope inspector + digest counter update live; templates land in the clipboard mirror.'],
+      'Scope Bridge uses the Standard form; Sanctions Autofill uses the Sanctions form. Switch between them in the Demo bench on the left.',
+      'For Scope Bridge press Alt+W (or Alt+S to skip the first dialog). Paste the sample into the first dialog, then a reference number into the second.',
+      'For Sanctions Autofill, copy a sanctions sample below, press Alt+E, and allow clipboard access when asked.',
+      'Dependent choices only appear after the page finishes updating. Raise "Cascade latency" to watch the script wait for them.',
+      'The scope inspector and update counter refresh live; the finished note lands in the clipboard panel below.'
+    ],
         fixtures: [{ key: 'bridgeInput', label: 'Bridge input sample' }, { key: 'sanctionsLow', label: 'Sanctions Low' },
                    { key: 'sanctionsHigh', label: 'Sanctions High' }, { key: 'falsePositive', label: 'False positive' }] },
       translation: { title: 'Automated Translation', steps: [
-        'Press Alt+U (German, id 98) or Alt+J (Romanian, id 77).',
-        'The modal opens; Native Speaker + language are selected and the text inserted.',
-        'Submit enables only after Angular registers the model — then the script clicks it.',
-        'The translation appears in the document record below.'], fixtures: [] },
+      'Press Alt+U for German, or Alt+J for Romanian.',
+      'A form opens; the language and "Native Speaker" are chosen and your text is inserted.',
+      'The Submit button only becomes available once the page has registered the text; the script then clicks it.',
+      'The new translation appears in the document record below.'
+    ], fixtures: [] },
       requirements: { title: 'Context multi tool', steps: [
-        'Click a requirement row to select it.',
-        'Press Ctrl+Q (Ctrl, not Cmd, on macOS).',
-        'Questionnaire rows: switch the answer scenario in the Demo bench — typo -> Approved, new ID -> no action, can\'t remember -> NotRelevant + Invalid answer.',
-        'Standard rows: Add review -> Approved -> OK, fully automated.',
-        'Status pills and review history update live.'], fixtures: [] },
+      'Click a requirement in the list to select it.',
+      'Press Ctrl+Q (use Ctrl, not Cmd, on a Mac).',
+      'For questionnaire rows, change the customer answer in the Demo bench: a typo gets approved, a new ID needs no action, "cannot remember" is marked not relevant.',
+      'For standard rows the script adds a review, approves it and confirms, all on its own.',
+      'The status badges and review history update as it runs.'
+    ], fixtures: [] },
       overview: { title: 'Profile overview', steps: [
-        'Manual flows here are fully working: edit the compliance tier and open review items.',
-        'Auto-Open Reviews and the Compliance level updater automate this page.'], fixtures: [] },
+      'The manual controls here all work: you can edit the compliance tier and open review items yourself.',
+      'Auto-Open Reviews and the Compliance level updater automate this same page.'
+    ], fixtures: [] },
       general: { title: 'General info', steps: [
-        'Edit and save profile fields; add or remove compliance rules (with undo).',
-        'The rules modal is the Compliance Tag Automation target: Add rule, pick a reason, save.'], fixtures: [] },
+      'Edit and save profile fields, and add or remove compliance rules (with an undo option).',
+      'The rules form is what Compliance Tag Automation fills in: add a rule, pick a reason, save.'
+    ], fixtures: [] },
       signals: { title: 'Risk signals', steps: [
-        'The highlighter scans text nodes with a TreeWalker and marks risk flags.',
-        'Analyst notes inject asynchronously — the debounced MutationObserver picks them up.',
-        'Copy an international name below, press Alt+T, and paste to transliterate it to ASCII.'], fixtures: [] },
+      'The highlighter reads the text on this page and marks risk phrases.',
+      'New analyst notes appear over time and get marked automatically.',
+      'Copy an international name below, press Alt+T, and paste it into the dialog to turn it into plain ASCII.'
+    ], fixtures: [] },
       autoopen: { title: 'Auto-Open Reviews', steps: [
-        'On load, the first matching review item is opened automatically (you are routed to its tab).',
-        'A sessionStorage key records the opened customer ID.',
-        'Use the browser Back button to return to the overview: the item is NOT opened again (dedupe).',
-        'Reload the page — the key persists for the session, so still no duplicate click.'], fixtures: [] },
+      'On load, the first matching review is opened for you automatically.',
+      'The page remembers which customer it already opened.',
+      'Press the browser Back button to return to the overview: the same review is not opened again.',
+      'Reload the page: it still remembers, so there is still no duplicate click.'
+    ], fixtures: [] },
       levelupdater: { title: 'Compliance level updater', steps: [
-        'This window was opened via window.open so window.close() is permitted.',
-        'Status is Approved and tier is not Tier-3, so the script edits the tier to Tier-3 and saves.',
-        'The header text updates, then the window closes itself — that is the script working.',
-        'To see the recovery path: reopen, tick "Simulate post-save reload" on the overview, and run again.'], fixtures: [] },
+      'This window was opened by the launcher, so the script is allowed to close it when done.',
+      'The status is Approved and the tier is not yet Tier-3, so the script raises it to Tier-3 and saves.',
+      'The header updates, then the window closes itself. That closing is the script working.',
+      'To see the recovery path: reopen this scenario, tick "Simulate post-save reload" on the overview, and run it again.'
+    ], fixtures: [] },
       elementclicker: { title: 'Element Auto-Clicker', steps: [
-        'The workflow action chip starts hidden (ng-hide) on this compliance route.',
-        'After ~2.5s it un-hides; the MutationObserver sees it and clicks exactly once.',
-        'The observer then disconnects — navigating away and back will not click again.',
-        'Reload the page to re-arm the demonstration.'], fixtures: [] },
+      'The workflow button starts hidden on this page.',
+      'After about 2.5 seconds it appears; the script notices and clicks it exactly once.',
+      'It then stops watching, so leaving and coming back will not click it again.',
+      'Reload the page to reset the demonstration.'
+    ], fixtures: [] },
       highlighter: { title: 'Risk flag highlighter', steps: [
-        'The briefing and seeded notes are scanned ~1.5s after load and flagged.',
-        'Analyst notes inject every few seconds; the debounced observer highlights the new text.',
-        'Toggle auto-inject or press "Inject note now" to drive it manually.',
-        'Different flags use different colors (amber / green / red).'], fixtures: [] },
+      'The briefing and the starting notes are read and marked about 1.5 seconds after load.',
+      'New analyst notes appear every few seconds and get marked as they arrive.',
+      'Use the auto-inject toggle or press "Inject note now" to add notes yourself.',
+      'Different kinds of flag use different colours (amber, green, red).'
+    ], fixtures: [] },
       transliterator: { title: 'ASCII Transliterator', steps: [
-        'Copy one international name from the samples card (select it, then Ctrl+C).',
-        'Press Alt+T. A browser prompt dialog opens on top of the page.',
-        'Paste the name you copied into that prompt and press OK.',
-        'The script returns the ASCII version to your clipboard; read it in the clipboard mirror below.'], fixtures: [] }
+      'Copy one international name from the samples card (select it, then Ctrl+C).',
+      'Press Alt+T. A browser dialog opens on top of the page.',
+      'Paste the name you copied into that dialog and press OK.',
+      'The plain-ASCII version is copied to your clipboard. Read it in the clipboard panel below.'
+    ], fixtures: [] }
     };
     function applyRoute() {
       var r = parseHash();

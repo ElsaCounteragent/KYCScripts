@@ -148,53 +148,60 @@
 
   var SCENARIOS = {
     router: { title: 'Case router', steps: [
-      'Stay on the queue: within ~1s the first "Open profile" link is scrolled into view and clicked automatically.',
-      'The clicked link is tagged data-automation-clicked="true" (inspect it in DevTools).',
-      'Use the browser Back button: flagged links are skipped, the next fresh link is clicked.',
-      'New cases arrive every 6s and are picked up too.'], fixtures: [] },
+      'Stay on the queue. Within about a second the script opens the first "Open profile" link for you.',
+      'The link it clicked is marked in the page so it will not be clicked twice.',
+      'Press the browser Back button. The script skips the link it already used and opens the next fresh one.',
+      'New cases appear every few seconds and are picked up automatically.'
+    ], fixtures: [] },
     macro01: { title: 'Verified Paste Loop & Save Slam', steps: [
-      'Click this page once (focus), then press Alt+V.',
-      'Enter a document reference ID in the prompt, e.g. 555123.',
-      'Watch: PROCEDURE_01 submitted -> success modal -> paste-only editor appears.',
-      'The first paste is dropped on purpose: the script verifies the editor content and retries.',
-      'Modal dismissed, Save & Close clicked, case returns to the queue.',
-      'The clipboard mirror below shows the generated template.'], fixtures: [] },
+      'Click the page once, then press Alt+V to start.',
+      'Type a document reference number into the small dialog that appears (for example 555123) and press OK.',
+      'Watch the procedure get submitted and a confirmation window appear, then the notes editor opens.',
+      'The first paste is deliberately lost. The script checks the editor, sees it is empty, and pastes again.',
+      'The confirmation window is closed and the case is saved, returning you to the queue.',
+      'The finished note is copied to your clipboard. Read it in the clipboard panel below.'
+    ], fixtures: [] },
     crossframe: { title: 'Cross-Frame Signal Relay', steps: [
-      'Keep this TOP page focused. Press Alt+Q (procedure B) or Alt+A (account cleared).',
-      'For Alt+Q, type short notes into the prompt.',
-      'The hotkey fires here, but the log panel lives in the iframe below.',
-      'GM_setValue("macro_signal") is broadcast into the iframe, which submits, pastes, verifies, dismisses and saves.',
-      'The top page shows the saved banner and returns to the queue.'], fixtures: [] },
+      'Keep this main page focused. Press Alt+Q for procedure B, or Alt+A for account cleared.',
+      'If you pressed Alt+Q, type a short note into the dialog and press OK.',
+      'The key press happens here, but the notes panel lives in the embedded frame below.',
+      'The signal is sent into that frame, which fills the note, checks it, closes the confirmation and saves.',
+      'The main page shows a saved message and returns to the queue.'
+    ], fixtures: [] },
     queue: { title: 'Queue Transfer', steps: [
-      'Press Alt+Y (enhanced review). Alt+H = inactive account. Alt+U = custom type via prompt.',
-      'Template pasted into the restrictive editor and verified (retry loop).',
-      'Status options are portaled to <body>: the script finds the right option globally and clicks it with a full mouse sequence.',
-      'Log description auto-filled; the queue dropdown is opened and LEFT OPEN for you.',
-      'Human step: pick a queue option, then click Save & Close.'], fixtures: [] },
+      'Press Alt+Y for enhanced review, Alt+H for an inactive account, or Alt+U to type your own.',
+      'The note is pasted into the editor and checked; if a paste is lost it is retried.',
+      'The status list is rendered elsewhere in the page; the script finds the right option and selects it.',
+      'The log description is filled in and the queue list is opened, then left open for you.',
+      'Your turn: pick a queue from the open list, then click Save & Close.'
+    ], fixtures: [] },
     note: { title: 'Compliance Note', steps: [
-      'Press Alt+R to open the synthesizer overlay.',
-      'Click the fixture button below, then paste into the overlay textarea.',
-      'Click "Synthesize & Copy" and enter a document ref ID (e.g. 555123) in the prompt.',
-      'The customer ID is scanned live from this page ([data-testid="Customer.Profile"]).',
-      'The clipboard mirror shows the synthesized template.'],
+      'Press Alt+R to open the note builder.',
+      'Click a sample button below to copy it, then paste it into the note builder text box.',
+      'Click "Synthesize & Copy" and type a document reference number into the dialog.',
+      'The customer ID is read straight from this page, so it is always current.',
+      'The finished note is copied to your clipboard. Read it in the clipboard panel below.'
+    ],
       fixtures: [{ key: 'rawNote', label: 'Raw compliance note' }] },
     sanctionsui: { title: 'Sanctions Extraction UI', steps: [
-      'Press Alt+G to toggle the terminal panel (bottom right).',
-      'Copy a fixture below and paste it into "Raw Input String".',
-      'Watch region + indication extract live (context-window regex).',
-      'Try the false-positive sample: the distant "ID" mention is correctly ignored.',
-      'Click "Compile & Copy" - the clipboard mirror shows the template.'],
+      'Press Alt+G to open the extraction panel in the bottom-right corner.',
+      'Click a sample below to copy it, then paste it into the "Raw Input String" box.',
+      'Watch the region and indication get pulled out of the text as you paste.',
+      'Try the false-positive sample: a far-away mention is correctly ignored.',
+      'Click "Compile & Copy". The finished template is copied to your clipboard.'
+    ],
       fixtures: [
         { key: 'sanctionsLow', label: 'Low-risk hit' },
         { key: 'sanctionsHigh', label: 'High-risk POR hit' },
         { key: 'falsePositive', label: 'False-positive test' }] },
     restriction: { title: 'Automated Account Restriction', steps: [
-      'Press Alt+V and enter a document type plus numeric reference, e.g. "Passport 12345678".',
-      'The script opens the closure modal and fills reason / department / category / subject.',
-      'Subject options only render after the category is set — watch the deep-search poll loop.',
-      'Review notes are filled inside the iframe; the critical-alert checkbox inside the Shadow DOM.',
-      'Close Account is clicked, the success popup dismissed, and the reference ID copied.',
-      'The clipboard mirror shows the copied reference ID.'] , fixtures: [] }
+      'Press Alt+V, then type a document type and number into the dialog (for example "Passport 12345678").',
+      'The script opens the closure form and fills in the reason, department, category and subject.',
+      'The subject choices only appear after a category is picked; the script waits for them.',
+      'The review note is filled in inside the embedded frame, and the critical-alert box is ticked.',
+      'Close Account is clicked, the success message is dismissed, and the reference number is copied.',
+      'The copied reference number is shown in the clipboard panel below.'
+    ] , fixtures: [] }
   };
 
   function scenarioFor(keys) {
