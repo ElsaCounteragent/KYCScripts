@@ -14,6 +14,9 @@ const RAW_NOTE =
 
 async function bootPortal(page, url) {
   await page.goto(url);
+  // Wait for the AngularJS boot to fully finish (overlay hidden) AND a compiled
+  // card to be visible, so no spec acts on a half-rendered route on slow runners.
+  await page.locator('#bootOverlay').waitFor({ state: 'hidden', timeout: 45000 });
   await page.locator('#portalApp .card:visible').first().waitFor({ timeout: 45000 });
 }
 
@@ -100,9 +103,13 @@ test('Context multi tool approves a standard requirement end to end', async ({ p
   // The Element Auto-Clicker case demo is gated to its own scenario.
   await expect(page.locator('#auto-case-demo')).toHaveCount(0);
   await page.locator('.req-row', { hasText: 'Address Verification (POR)' }).click();
+  // The multi-tool reads `.selected-requirement` synchronously on Ctrl+Q — wait for
+  // the click's digest to mark the row so the hotkey never races the selection.
+  await expect(page.locator('.req-row.selected-requirement', { hasText: 'Address Verification (POR)' })).toHaveCount(1);
   await page.keyboard.press('Control+q');
+  // The cleanup theme renders the status as `.req-status` (plain text, not a `.pill`).
   await expect(
-    page.locator('.req-row', { hasText: 'Address Verification (POR)' }).locator('.pill')
+    page.locator('.req-row', { hasText: 'Address Verification (POR)' }).locator('.req-status')
   ).toHaveText('Approved');
 });
 
@@ -268,7 +275,11 @@ test('Element Auto-Clicker opens the hidden case for review exactly once', async
   await expect(p.locator('#case-review-panel')).toContainText('Test Personsson');
   await expect(p.locator('#case-review-panel')).toContainText('LOW-confidence name match');
   await expect(p.locator('#case-review-locked')).toHaveCount(0);
-  await expect(p.locator('.workflow-chip')).toContainText('opened automatically');
+  // The cleanup theme names the control `.workflow-action` and its state `.wf-state`
+  // (formerly `.workflow-chip` / `.wf-auto-badge`). Wait for them before reading text.
+  await expect(p.locator('.workflow-action')).toBeVisible();
+  await expect(p.locator('.wf-state')).toBeVisible();
+  await expect(p.locator('.workflow-action')).toContainText('opened automatically');
   await expect(p.locator('#hud-log')).toContainText('opened automatically');
 
   // Barebones: the auto-open is communicated statically — no animation, transition or shadow.
@@ -276,7 +287,7 @@ test('Element Auto-Clicker opens the hidden case for review exactly once', async
     const s = getComputedStyle(el);
     return { animation: s.animationName, transition: s.transitionDuration, shadow: s.boxShadow };
   });
-  expect(await styleOf('.workflow-chip')).toEqual({ animation: 'none', transition: '0s', shadow: 'none' });
+  expect(await styleOf('.workflow-action')).toEqual({ animation: 'none', transition: '0s', shadow: 'none' });
   expect(await styleOf('#case-review-panel')).toEqual({ animation: 'none', transition: '0s', shadow: 'none' });
 
   await p.waitForTimeout(2500); // prove there is no second click
@@ -289,7 +300,7 @@ test('Element Auto-Clicker opens the hidden case for review exactly once', async
   await p.waitForTimeout(3500);
   expect(await p.evaluate(() => localStorage.getItem('chip_clicks'))).toBe('1');
   await expect(p.locator('#case-review-panel')).toBeVisible();
-  await expect(p.locator('.workflow-chip')).toContainText('opened automatically');
+  await expect(p.locator('.workflow-action')).toContainText('opened automatically');
 });
 
 test('Element Auto-Clicker case stays closed until the userscript performs the click', async ({ page }) => {
@@ -299,12 +310,16 @@ test('Element Auto-Clicker case stays closed until the userscript performs the c
     route => route.abort()
   );
   await page.goto('/demo/portal/index.html?scripts=elementclicker&scenario=elementclicker#/compliance/profile/900123/requirements');
+  await page.locator('#bootOverlay').waitFor({ state: 'hidden', timeout: 45000 });
   await expect(page.locator('#case-review-locked')).toBeVisible();
-  await expect(page.locator('.workflow-chip')).toContainText('Open case for review');
+  await expect(page.locator('.workflow-action')).toBeVisible();
+  await expect(page.locator('.workflow-action')).toContainText('Open case for review');
   await page.waitForTimeout(4000);
+  // The action un-hides after ~2.5 s, but with no userscript nothing clicks it.
+  await expect(page.locator('.workflow-action .wf-action')).toBeVisible();
   await expect(page.locator('#case-review-locked')).toBeVisible();
   await expect(page.locator('#case-review-panel')).toHaveCount(0);
-  await expect(page.locator('.workflow-chip')).not.toContainText('opened automatically');
+  await expect(page.locator('.workflow-action')).not.toContainText('opened automatically');
 });
 
 test('ID extract & redirect parses the dirty URL, opens the portal overview and closes the backoffice tab', async ({ page, context }) => {
