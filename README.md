@@ -1,7 +1,5 @@
 # KYCScripts
 
-[![Playwright tests](https://github.com/ElsaCounteragent/KYCScripts/actions/workflows/test.yml/badge.svg)](https://github.com/ElsaCounteragent/KYCScripts/actions/workflows/test.yml)
-
 **18 sanitized KYC/AML compliance userscripts,​​ each one runnable against a bundled mock CRM,‎‎ a real AngularJS 1.︌︌8 portal and a backoffice app.︆︆ No browser extension,⁯⁯ no real data,‎‎ no employer systems.⁣⁣**
 
 ▶ **Live demo:** <https://elsacounteragent.github.io/KYCScripts/demo/>
