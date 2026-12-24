@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -21,6 +22,8 @@
   kbd{background:var(--soft);border:1px solid var(--line);border-radius:3px;padding:0 4px;font-size:11px}
   .launch{flex:none;background:var(--accent);color:#fff;border:0;border-radius:4px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
   .launch:hover{background:#2558c4}
+  .runline{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .runline.recorded{color:var(--text)}
 </style>
 </head>
 <body>
@@ -59,12 +62,54 @@
       <div class="card"><h3>Automated Account Restriction</h3><span class="keys"><kbd>Alt</kbd>+<kbd>V</kbd></span><a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=restriction#/customer/900127">Open</a></div>
     </div></section>
 
+    <section id="last-runs"><h2>Last run · self-closing scenarios</h2>
+      <div class="runline" id="last-run-levelupdater">Compliance level updater · no run recorded yet</div>
+      <div class="runline" id="last-run-idredirect">ID extract &amp; redirect · no run recorded yet</div>
+      <p class="sub" style="margin:4px 0 0">Each window sends its result here before it closes. The record persists across launcher reloads.</p>
+    </section>
+
   </div>
 </div>
 <script>
 function openScenario(url, feats) {
   window.open(url, '_blank', feats || 'width=1280,height=860');
 }
+</script>
+<script>
+// Completion records from the two self-closing scenarios. The closing window
+// posts a message to this opener AND writes localStorage (persistent fallback,
+// delivered via the storage event). Plain text lines: scenario · result · time.
+(function () {
+  'use strict';
+  var NAMES = { levelupdater: 'Compliance level updater', idredirect: 'ID extract & redirect' };
+  var PREFIX = 'kyc_demo_last_run_';
+  function read(key) {
+    try { return JSON.parse(localStorage.getItem(PREFIX + key)); } catch (e) { return null; }
+  }
+  function render(key, rec) {
+    var line = document.getElementById('last-run-' + key);
+    if (!line) return;
+    if (!rec || !rec.result || !rec.t) {
+      line.textContent = NAMES[key] + ' · no run recorded yet';
+      line.classList.remove('recorded');
+      return;
+    }
+    line.textContent = NAMES[key] + ' · ' + rec.result + ' · ' + new Date(rec.t).toLocaleString();
+    line.classList.add('recorded');
+  }
+  Object.keys(NAMES).forEach(function (key) { render(key, read(key)); });
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin) return;
+    var d = e.data;
+    if (!d || d.type !== 'kyc-demo-complete' || !NAMES[d.key]) return;
+    render(d.key, { result: d.result, t: d.t });
+  });
+  window.addEventListener('storage', function (e) {
+    if (!e.key || e.key.indexOf(PREFIX) !== 0) return;
+    var key = e.key.slice(PREFIX.length);
+    if (NAMES[key]) render(key, read(key));
+  });
+})();
 </script>
 <script>
 // Whole card is a click target; the Open button/link inside still works on its own.

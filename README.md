@@ -2,42 +2,42 @@
 
 [![Playwright tests](https://github.com/ElsaCounteragent/KYCScripts/actions/workflows/test.yml/badge.svg)](https://github.com/ElsaCounteragent/KYCScripts/actions/workflows/test.yml)
 
-**18 sanitized KYC/AML compliance userscripts,​ each one runnable against a bundled mock CRM,‎ a real AngularJS 1.︌8 portal and a backoffice app.︆ No browser extension,⁯ no real data,‎ no employer systems.⁣**
+**18 sanitized KYC/AML compliance userscripts,​​ each one runnable against a bundled mock CRM,‎‎ a real AngularJS 1.︌︌8 portal and a backoffice app.︆︆ No browser extension,⁯⁯ no real data,‎‎ no employer systems.⁣⁣**
 
 ▶ **Live demo:** <https://elsacounteragent.github.io/KYCScripts/demo/>
 
 ## What this is
 
-These scripts started life as personal automation for repetitive KYC,﻿ AML and compliance-review work inside a production CRM.‬ This repository is the fully sanitized portfolio edition: each proprietary URL,‍ internal selector, client identifier and confidential workflow detail has been replaced with generic placeholders and synthetic fixtures.‌
+These scripts started life as personal automation for repetitive KYC,﻿﻿ AML and compliance-review work inside a production CRM.‬‬ This repository is the fully sanitized portfolio edition: each proprietary URL,‍‍ internal selector, client identifier and confidential workflow detail has been replaced with generic placeholders and synthetic fixtures.‌‌
 
-The scripts no longer target any real system — their `@match` patterns are placeholders (e.g. `https://internal-crm.company.local/*`) plus the local demo.︊ Instead, the repo ships a **self-contained demo harness** (`demo/`) that reproduces the hostile UI quirks the scripts were originally built to defeat,‌ and runs each script's automation logic **unmodified**:
+The scripts no longer target any real system — their `@match` patterns are placeholders (e.g. `https://internal-crm.company.local/*`) plus the local demo.︊︊ Instead, the repo ships a **self-contained demo harness** (`demo/`) that reproduces the hostile UI quirks the scripts were originally built to defeat,‌‌ and runs each script's automation logic **unmodified**:
 
 - Paste-only editors that revert programmatic writes — and deliberately drop the first paste
 - Async success modals and dropdown options portaled to `<body>` by the UI framework
-- Same-origin iframes with their own network activity,​ and controls hidden inside open Shadow DOM
-- Real AngularJS 1.﻿8.﻿3 digest cycles that gate cascading dropdowns and submit buttons
-- Service-worker-delayed APIs, `ng-hide` elements that un-hide late,‌ dirty URLs with query params and fragments
+- Same-origin iframes with their own network activity,​​ and controls hidden inside open Shadow DOM
+- Real AngularJS 1.﻿﻿8.﻿3 digest cycles that gate cascading dropdowns and submit buttons
+- Service-worker-delayed APIs, `ng-hide` elements that un-hide late,‌‌ dirty URLs with query params and fragments
 
-All 18 scripts are wired to a runnable scenario in the launcher.﻿ All 18 of them are covered by a 19-spec Playwright suite that records video of every run.︈
+All 18 scripts are wired to a runnable scenario in the launcher.﻿﻿ All 18 of them are covered by a 23-spec Playwright suite that records video of every run.︈︈
 
 ## Disclaimer & security posture
 
-- **Human-in-the-loop:** nothing here makes compliance decisions,⁬ approves accounts, or bypasses security controls.‪ The scripts reduce manual clicking and copy-pasting;︃ Queue Transfer, for example, deliberately stops and leaves the final queue choice to the human.⁠
-- **Sanitized code:** no employer URLs,︆ internal DOM selectors,︋ client data, or real screening logic remain.︅
-- **Synthetic data only:** `Test Personsson`,⁢ `cust_9001xx`,⁢ `REGION A–F`,⁢ `PROCEDURE_01/A/B/C`.⁢
-- **Local execution:** everything runs in the browser against static files.︎ No data is stored externally,︌ exfiltrated, or sent to third-party servers (AngularJS is vendored at `demo/portal/vendor/angular.min.js`,⁭ so the demo makes no external requests at all).︍
+- **Human-in-the-loop:** nothing here makes compliance decisions,⁬⁬ approves accounts, or bypasses security controls.‪‪ The scripts reduce manual clicking and copy-pasting;︃︃ Queue Transfer, for example, deliberately stops and leaves the final queue choice to the human.⁠⁠
+- **Sanitized code:** no employer URLs,︆︆ internal DOM selectors,︋︋ client data, or real screening logic remain.︅︅
+- **Synthetic data only:** `Test Personsson`,⁢⁢ `cust_9001xx`,⁢⁢ `REGION A–F`,⁢⁢ `PROCEDURE_01/A/B/C`.⁢⁢
+- **Local execution:** everything runs in the browser against static files.︎︎ No data is stored externally,︌︌ exfiltrated, or sent to third-party servers (AngularJS is vendored at `demo/portal/vendor/angular.min.js`,⁭⁭ so the demo makes no external requests at all).︍︍
 
 ## Installation & quick start
 
-There is nothing to install into your browser.︅ The demo loads the userscripts as plain `<script>` tags and a small shim supplies the `GM_*` APIs they use — Tampermonkey is **not** required.⁫
+There is nothing to install into your browser.︅︅ The demo loads the userscripts as plain `<script>` tags and a small shim supplies the `GM_*` APIs they use — Tampermonkey is **not** required.⁫⁫
 
 ### Option A — hosted demo (zero setup)
 
-Open **<https://elsacounteragent.github.io/KYCScripts/demo/>** in **Chrome or Edge** and click any scenario card.︇
+Open **<https://elsacounteragent.github.io/KYCScripts/demo/>** in **Chrome or Edge** and click any scenario card.︇︇
 
 ### Option B — run locally
 
-Requirements: a static file server (Node.⁪js **or** Python — the demo has no build step and no runtime dependencies).‍ Node.‌js 18+ is only needed if you also want to run the Playwright tests.⁮
+Requirements: a static file server (Node.⁪js **or** Python — the demo has no build step and no runtime dependencies).‍‍ Node.‌js 18+ is only needed if you also want to run the Playwright tests.⁮⁮
 
 ```bash
 git clone https://github.com/ElsaCounteragent/KYCScripts.git
@@ -49,7 +49,7 @@ node tools/serve.js          # zero-dependency server; or: python -m http.server
 
 Two things matter:
 
-- **Serve the repo root,︋ not `demo/`** — the loader fetches the userscripts from the root,‍ one level above the demo pages.‎
+- **Serve the repo root,︋︋ not `demo/`** — the loader fetches the userscripts from the root,‍‍ one level above the demo pages.‎‎
 - **Use port 8080** — the Playwright config and the scripts' localhost `@match` lines expect it.
 
 ### Using the launcher
@@ -58,7 +58,7 @@ Two things matter:
 - **Click the page once** after it opens so hotkeys and clipboard access work.
 - The **HUD** on every page shows numbered steps, a live event log (wrapped `console.*`, every GM signal, every mock-CRM reaction) and a clipboard mirror of the last three writes — the techniques are visible, not invisible.
 - **Run one scenario tab at a time.** GM storage is global, exactly like Tampermonkey; two macro tabs will cross-talk on the shared `macro_signal` channel.
-- Two scenarios (Compliance level updater, ID extract & redirect) **close their own window**. The launcher opens them via `window.open`, so a brief flash followed by the window disappearing is the script *succeeding*.
+- Two scenarios (Compliance level updater, ID extract & redirect) **close their own window**. The launcher opens them via `window.open`, and the harness makes that close observable: the `window.close()` call is logged to the HUD, a plain result panel shows the concrete outcome (Tier-1 → Tier-3 · header verified / extracted ID · portal overview opened) with a visible 7-second countdown and **Keep open** / **Close now** controls, and only then does the window really close. A plain per-scenario **last run** record (result + timestamp) stays on the launcher, so the outcome is verifiable even after the window is gone. The scripts themselves are untouched — the default is still a genuine self-close.
 - The failures are deliberate and labelled: the CRM editor drops the first paste so you can watch the verify-and-retry loop fire, the false-positive sanctions fixture shows the context-window regex *refusing* to match, and latency sliders make the polling/network-idle waits observable.
 
 ## The scripts
@@ -102,7 +102,7 @@ Two things matter:
 
 - **`demo/loader.js`** injects the real repo-root userscripts as plain `<script>` tags, in order, selected by the `?scripts=` query parameter. No automation logic is rewritten or simplified for the demo.
 - **`demo/gm-shim.js`** (~110 lines) defines only what's missing: `GM_setClipboard`, `GM_setValue`, `GM_getValue`, `GM_addValueChangeListener`, `GM_addStyle`, `unsafeWindow`. The value-change channel is backed by `localStorage` + `storage` events, which propagate across same-origin tabs and frames the same way Tampermonkey's does.
-- **`demo/hud.js`** renders the step list, live event log and clipboard mirror on every page.
+- **`demo/hud.js`** renders the step list, live event log and clipboard mirror on every page. It also wraps `window.close()` (and logs `window.open()`): the two self-closing scenarios show a plain result panel with a countdown and Keep open / Close now controls, send a completion record to the launcher, then run the original close.
 - **`demo/fixtures.js`** holds the synthetic customers, regions and procedures; **`demo/sw.js`** is a service worker that adds realistic API latency so network-idle waits are observable.
 - The portal runs **real AngularJS 1.8.3**, vendored at `demo/portal/vendor/angular.min.js` — the boot chain loads the local copy first, so the demo works fully offline (the CDN is only a fallback).
 
@@ -128,7 +128,7 @@ The test config auto-starts `tools/serve.js` on `:8080` (or reuses a server you 
 
 Artifacts: videos land in `test-results/`, the HTML report in `playwright-report/` (`npx playwright show-report`), traces are retained on failure.
 
-Coverage: 19 specs currently automate 18 scripts (the Sanctions UI has a second spec for the false-positive control); the manual smoke table in docs/INTEGRATION.md remains as a signed end-to-end checklist.
+Coverage: 23 specs currently automate 18 scripts — the Sanctions UI and the Element Auto-Clicker each have a second control spec, and the two self-closing scenarios have extra specs for the result panel, the countdown / Keep open behavior, the launcher completion record and the reload-recovery path. The manual smoke table in docs/INTEGRATION.md remains as a signed end-to-end checklist.
 
 **CI:** every push to `main` and every pull request runs `node tools/verify_install.js` followed by the full Playwright suite (Chromium) via [`.github/workflows/test.yml`](.github/workflows/test.yml), uploading the HTML report and videos as artifacts.
 
@@ -158,7 +158,7 @@ KYCScripts/
 │   ├── backoffice/             # dirty-URL entry app
 │   └── api/                    # mock API payloads
 ├── tests/
-│   └── demo.spec.js            # Playwright specs (19 flows, video on)
+│   └── demo.spec.js            # Playwright specs (23 flows, video on)
 ├── tools/
 │   ├── serve.js                # zero-dependency static server (:8080)
 │   ├── verify_install.js       # tree integrity check

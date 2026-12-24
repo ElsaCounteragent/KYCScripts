@@ -1,16 +1,16 @@
 # Integration checklist — apply procedure & 18-row manual smoke table
 
-This is the file referenced by the demo launcher (`demo/index.html`).‪ It contains two things: how to apply / run a
-scenario end-to-end, and the **manual smoke table** — one row per userscript,︃
-with exact steps and an expected result.⁮ The automated Playwright suite covers
-12 flows across 11 scripts;⁡ each scenario below should still be walked by hand
+This is the file referenced by the demo launcher (`demo/index.html`).‪‪ It contains two things: how to apply / run a
+scenario end-to-end, and the **manual smoke table** — one row per userscript,︃︃
+with exact steps and an expected result.⁮⁮ The automated Playwright suite covers
+12 flows across 11 scripts;⁡⁡ each scenario below should still be walked by hand
 once before you call the repo done (and after any change to the script or the
-mock environment it exercises).︊
+mock environment it exercises).︊︊
 
 ## Apply procedure (before walking the table)
 
 1. Serve the **repo root** (not `demo/`): `node tools/serve.js` — then open
-   <http://localhost:8080/demo/>.⁢ Port **8080** is what the config and the
+   <http://localhost:8080/demo/>.⁢⁢ Port **8080** is what the config and the
    scripts' localhost `@match` lines expect.
 2. Use **Chrome or Edge**. The paste macros construct
    `new ClipboardEvent('paste', { clipboardData })`, which Firefox/Safari do not
@@ -25,8 +25,10 @@ mock environment it exercises).︊
    writes. Each scenario's expected result below is stated in terms of something
    visible there or in the mock UI.
 6. Rows marked *closes window* are launched via `window.open` from the launcher
-   card so `window.close()` is permitted — the window flashing shut **is** the
-   script succeeding, not a popup failure.
+   card so `window.close()` is permitted. The harness logs the call, shows a
+   plain result panel with a 7 s countdown (**Keep open** to inspect, **Close
+   now** to close immediately), then closes the window for real. The launcher
+   keeps a per-scenario *last run* record (result + timestamp) afterwards.
 7. Optional real-Tampermonkey mode: `npm run patch:matches`, install the
    scripts, then open scenarios with `&scripts=none` to disable the demo's own
    injection (the HUD steps stay visible).
@@ -49,9 +51,9 @@ each row. "Launcher URL" is relative to `http://localhost:8080/demo/`.
 | 9 | Automated Translation · Portal (synthetic events) | Open `portal/index.html?scripts=translation#/compliance/profile/900123/translation`, click the page, press `Alt+U` (German) or `Alt+J` (Romanian). | Modal opens, Native Speaker + language selected, confirmation text inserted; submit fires **only after** Angular registers the model (button enables post-digest) and the submission appears in the list. | | |
 | 10 | Context multi tool · Portal (decision tree) | Open `portal/index.html?scripts=multitool&scenario=requirements#/compliance/profile/900123/requirements`, click the page, switch the answer scenario live in the Demo bench, press `Ctrl+Q` per branch. | Routing follows the selected requirement: typo → Approved; new ID → no action; can't remember → NotRelevant + Invalid answer; standard → Add review → Approved → OK. Wrong-branch actions are not taken. | | |
 | 11 | Auto-Open Reviews · Portal (observer + dedupe) | Open `portal/index.html?scripts=autoopen&scenario=autoopen#/profile/900123/overview`. No hotkey. Then navigate back and reload. | First matching review item opens automatically once; the `sessionStorage` key suppresses re-opening after back-navigation and after reload (SPA-aware loop prevention). | | |
-| 12 | Compliance level updater · Portal (attribute observer, closes window) | From the launcher card (opens via `window.open`): `portal/index.html?scripts=levelupdater&scenario=levelupdater#/profile/900123/overview`. | Status Approved + tier below Tier-3 triggers the edit to Tier-3; save button enables via the attribute observer, header text updates, then the window closes itself. Ticking the reload option shows the recovery path first. | | |
+| 12 | Compliance level updater · Portal (attribute observer, closes window) | From the launcher card (opens via `window.open`): `portal/index.html?scripts=levelupdater&scenario=levelupdater#/profile/900123/overview`. | Status Approved + tier below Tier-3 triggers the edit to Tier-3; save button enables via the attribute observer, header text updates, then the script calls window.close(): a result panel shows Tier-1 -> Tier-3 · header verified with a countdown, and the window closes itself (Keep open holds it for inspection). The launcher shows a last-run record afterwards. Ticking the reload option shows the recovery path first. | | |
 | 13 | Element Auto-Clicker · Portal (auto-open a case for review) | Open `portal/index.html?scripts=elementclicker&scenario=elementclicker#/compliance/profile/900123/requirements`. No hotkey, no manual input. | The case review panel is closed on load (the “Open case for review” action carries `ng-hide`). After ~2.5 s the action un-hides and the sibling `ng-if` leaves the DOM — a real childList mutation — so the script clicks the control exactly once: it turns green, keeps a static “opened automatically” badge, and the case panel appears instantly with the synthetic customer header + review note (no animation). The HUD event log records the auto-open. Back/forward within the load does not click again (observer disconnected); reload re-arms the demo. | | |
-| 14 | ID extract & redirect · Backoffice (dirty URL, closes window) | From the launcher card (opens via `window.open`): `backoffice/index.html?scripts=idredirect#/compliance/review/900123?track=utm-77&src=queue`. | Entity ID is regex-extracted from the dirty URL despite query params and fragment; portal overview for that ID opens in a sized window; the backoffice tab closes itself. | | |
+| 14 | ID extract & redirect · Backoffice (dirty URL, closes window) | From the launcher card (opens via `window.open`): `backoffice/index.html?scripts=idredirect#/compliance/review/900123?track=utm-77&src=queue`. | Entity ID is regex-extracted from the dirty URL despite query params and fragment; portal overview for that ID opens in a sized window; the backoffice tab then shows a result panel (extracted ID · portal overview opened) with a countdown and closes itself. The launcher shows a last-run record afterwards. | | |
 | 15 | Important text highlighter · Portal (TreeWalker + observer) | Open `portal/index.html?scripts=highlighter&scenario=highlighter#/compliance/profile/900123/signals`. No hotkey. | Risk flags in the briefing and seeded notes get highlighted; the asynchronously injected analyst notes are picked up by the debounced observer; only whole-word matches highlight (`\b` boundaries — no substring false hits). | | |
 | 16 | Transliterator · Portal (Unicode NFD) | Open `portal/index.html?scripts=transliterator&scenario=transliterator#/compliance/profile/900123/signals`, copy a sample string, click the page, press `Alt+T`, paste into the prompt. | Turkish / Nordic / Polish characters normalize to ASCII in the output (e.g. İ→I, ø→o, ł→l); non-mapped characters pass through unchanged. | | |
 | 17 | Compliance Tag Automation · Portal (fetch/XHR instrumentation) | Open `portal/index.html?scripts=tagautomation&scenario=tagautomation#/profile/900123/overview`, raise API latency in the bench, click the page, press `Alt+C`. | Waits for true network idle across the page **and** the embedded session frame; then routes to General info, opens the rules modal, waits for its init API, sets the application, picks the portaled mat-option and saves — in that order in the HUD log. | | |

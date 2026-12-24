@@ -320,3 +320,99 @@ test('ID extract & redirect parses the dirty URL, opens the portal overview and 
   // ...and closes its own tab.
   await expect.poll(() => backoffice.isClosed(), { timeout: 30000 }).toBe(true);
 });
+
+test('Compliance level updater shows the result panel and countdown; Keep open holds the window, Close now closes it', async ({ page, context }) => {
+  await page.goto('/demo/index.html');
+  const popupPromise = context.waitForEvent('page');
+  await page.locator('div.card', { hasText: 'Compliance level updater' }).locator('button.launch').click();
+  const popup = await popupPromise;
+
+  // Before any close: a plain result panel with the concrete outcome and the
+  // explicit statement that the script called window.close().
+  const panel = popup.locator('#demo-close-notice');
+  await expect(panel).toBeVisible({ timeout: 30000 });
+  await expect(panel.locator('.close-count')).toContainText(/closes in \d+ s/);
+  // The countdown is visible: the number actually ticks down.
+  const firstCount = await panel.locator('.close-count').textContent();
+  await expect(panel.locator('.close-count')).not.toHaveText(firstCount, { timeout: 3000 });
+
+  // Keep open cancels the countdown — the window survives past the default delay.
+  await panel.getByRole('button', { name: 'Keep open' }).click();
+  await expect(panel.locator('.close-count')).toContainText('stays open');
+  await expect(panel.locator('.close-title')).toContainText('window.close() called');
+  await expect(panel.locator('.close-result')).toContainText('Tier-1 -> Tier-3');
+  await expect(panel.locator('.close-result')).toContainText('header verified');
+  await expect(popup.locator('#hud-log')).toContainText('window.close() called by the script');
+  await popup.waitForTimeout(8000); // default countdown is 7 s — it must NOT close now
+  expect(popup.isClosed()).toBe(false);
+  // The script's own about:blank fallback must not wipe the inspectable page.
+  await expect(popup.locator('#header-compliance-level')).toContainText('Tier-3');
+
+  // The completion record reached the launcher before the close.
+  const runLine = page.locator('#last-run-levelupdater');
+  await expect(runLine).toContainText('Compliance level updater');
+  await expect(runLine).toContainText('Tier-1 -> Tier-3');
+  await expect(runLine).toContainText('header verified');
+
+  // Close now performs the real, original close.
+  await panel.getByRole('button', { name: 'Close now' }).click();
+  await expect.poll(() => popup.isClosed(), { timeout: 15000 }).toBe(true);
+});
+
+test('ID extract & redirect shows the extracted-ID panel, closes by default and records on the launcher', async ({ page, context }) => {
+  await page.goto('/demo/index.html');
+  const card = page.locator('div.card', { hasText: 'ID extract & redirect' });
+  const [backoffice] = await Promise.all([
+    context.waitForEvent('page'),
+    card.locator('.launch').click(),
+  ]);
+  const portal = await context.waitForEvent('page', { timeout: 30000 });
+  await expect(portal).toHaveURL(/\/portal\/index\.html.*overview/, { timeout: 30000 });
+
+  // Result panel: concrete outcome + the window.close() statement + countdown.
+  const panel = backoffice.locator('#demo-close-notice');
+  await expect(panel).toBeVisible({ timeout: 15000 });
+  await expect(panel.locator('.close-title')).toContainText('window.close() called');
+  await expect(panel.locator('.close-result')).toContainText('Extracted ID 900123');
+  await expect(panel.locator('.close-result')).toContainText('opened portal overview');
+  await expect(panel.locator('.close-count')).toContainText(/closes in \d+ s/);
+  await expect(backoffice.locator('#hud-log')).toContainText('window.open() called by the script');
+  await expect(backoffice.locator('#hud-log')).toContainText('window.close() called by the script');
+
+  // Default is still authentic: the tab closes on its own, well inside 30 s.
+  await expect.poll(() => backoffice.isClosed(), { timeout: 30000 }).toBe(true);
+
+  // The launcher keeps a plain completion record after the tab is gone...
+  const runLine = page.locator('#last-run-idredirect');
+  await expect(runLine).toContainText('ID extract & redirect');
+  await expect(runLine).toContainText('Extracted ID 900123');
+  await expect(runLine).toContainText('opened portal overview');
+  // ...and it persists across a launcher reload (localStorage fallback).
+  await page.reload();
+  await expect(page.locator('#last-run-idredirect')).toContainText('Extracted ID 900123');
+});
+
+test('Compliance level updater reload-recovery path stays observable and still closes', async ({ page, context }) => {
+  // Delay the userscript so the bench toggle can be ticked before it saves.
+  await context.route(
+    url => decodeURIComponent(url.pathname).endsWith('/Compliance level updater.js'),
+    async route => { await new Promise(r => setTimeout(r, 4000)); await route.continue(); }
+  );
+  await page.goto('/demo/index.html');
+  const popupPromise = context.waitForEvent('page');
+  await page.locator('div.card', { hasText: 'Compliance level updater' }).locator('button.launch').click();
+  const popup = await popupPromise;
+
+  // Tick "Simulate post-save reload" before the (delayed) script runs its save.
+  await popup.locator('#edit-compliance-level').waitFor({ state: 'visible', timeout: 30000 });
+  await popup.locator('input[ng-model="ctrl.bench.reloadSave"]').check();
+
+  // The script saves Tier-3, the page reloads, and the recovery path calls
+  // window.close() immediately on load — the harness panel must explain it.
+  const panel = popup.locator('#demo-close-notice');
+  await expect(panel).toBeVisible({ timeout: 45000 });
+  await expect(panel.locator('.close-result')).toContainText('Post-save reload detected');
+  await expect(panel.locator('.close-title')).toContainText('window.close() called');
+  // Default close still happens on the recovery path too.
+  await expect.poll(() => popup.isClosed(), { timeout: 30000 }).toBe(true);
+});

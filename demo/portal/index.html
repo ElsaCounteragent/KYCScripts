@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -112,6 +113,14 @@
   'use strict';
   var params = new URLSearchParams(location.search);
   window.__portalParams = params;
+  // Level updater recovery path: after a post-save reload the script calls
+  // window.close() immediately on load — before Angular boots. Register the
+  // concrete outcome here so the harness close panel can show it.
+  try {
+    if (sessionStorage.getItem('compliance_update_pending_close')) {
+      window.__demoCloseResult = 'Post-save reload detected — the recovery path closes this window.';
+    }
+  } catch (e) {}
   window.__loadDemoScripts('../../', params.get('scripts') || 'scopebridge,sanctionsfill');
 
   function hideBoot() {

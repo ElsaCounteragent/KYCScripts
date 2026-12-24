@@ -224,10 +224,31 @@
     ctrl.openTier = function () { ctrl.tierDraft = ctrl.profile.tier; ctrl.tierModal.open = true; };
     ctrl.closeTier = function () { ctrl.tierModal.open = false; };
     ctrl.saveTier = function () {
+      var prevTier = ctrl.profile.tier;
       ctrl.profile.tier = ctrl.tierDraft; ctrl.tierModal.open = false;
+      // Concrete outcome for the harness close panel (demo/hud.js). Registered as
+      // a function so it is read at close time — after the script has verified the
+      // header text and the binding has rendered the new tier.
+      window.__demoCloseResult = function () {
+        var header = document.getElementById('header-compliance-level');
+        var headerText = header ? header.textContent.trim() : '';
+        var verified = headerText.indexOf(ctrl.profile.tier) !== -1;
+        return prevTier + ' -> ' + ctrl.profile.tier + (verified ? ' · header verified' : ' · header not yet updated');
+      };
       logActivity('Compliance tier updated -> ' + ctrl.profile.tier);
       toast('Compliance tier updated: ' + ctrl.profile.tier);
-      if (ctrl.bench.reloadSave) { location.reload(); }
+      if (ctrl.bench.reloadSave) {
+        // Simulate the production post-save reload: the real CRM navigates away
+        // before the script's post-save cleanup runs, so the pending-close key
+        // survives and the script's recovery branch closes the reloaded page.
+        // The script's continuation (key removal + window.close) is a microtask
+        // and always beats a same-tick reload — so let it finish, then re-arm
+        // the key and reload. The userscript itself is untouched.
+        setTimeout(function () {
+          try { sessionStorage.setItem('compliance_update_pending_close', String(Date.now())); } catch (e) {}
+          location.reload();
+        }, 100);
+      }
     };
     // The Element Auto-Clicker userscript dispatches targetBtn.click(), so the
     // event arrives untrusted with detail 0. A human click is trusted (detail 1).
@@ -384,9 +405,9 @@
         'Reload the page — the key persists for the session, so still no duplicate click.'], fixtures: [] },
       levelupdater: { title: 'Compliance level updater', steps: [
         'This window was opened via window.open so window.close() is permitted.',
-        'Status is Approved and tier is not Tier-3, so the script edits the tier to Tier-3 and saves.',
-        'The header text updates, then the window closes itself — that is the script working.',
-        'To see the recovery path: reopen, tick "Simulate post-save reload" on the overview, and run again.'], fixtures: [] },
+        'Status is Approved and tier is not Tier-3, so the script edits the tier to Tier-3, saves, and verifies the header text.',
+        'The script then calls window.close(): the HUD logs it and a result panel (bottom left) shows Tier-1 -> Tier-3 · header verified with a 7 s countdown. "Keep open" cancels the countdown so you can inspect; "Close now" closes immediately.',
+        'After the window closes, the launcher keeps a plain "last run" record (result + timestamp). Recovery path: reopen, tick "Simulate post-save reload" on the overview, and run again.'], fixtures: [] },
       elementclicker: { title: 'Element Auto-Clicker', steps: [
         'Closed on load: the control reads “waiting for the case action…” and the real action (“Open case for review”) carries the ng-hide class.',
         'About 2.5 s after load the action un-hides, the MutationObserver sees the sibling ng-if leave the DOM, and the userscript clicks the control once — no manual input.',

@@ -1,13 +1,11 @@
 /* Demo HUD: top-right popup. The guide ticks each step automatically as the
    human completes it (page click, hotkey, prompt, fixture, clipboard, back, nav).
-   The scenario name sits in the HUD head, in a plain banner at the top of the
-   page, and in the tab title. Fixture buttons, clipboard mirror, event log and
-   reset sit below the steps. */
+   Informational steps render as plain notes. Fixture seeders, clipboard mirror,
+   live event log and reset sit below the guide. */
 (function () {
   'use strict';
   var buf = [], clips = [];
   var checks = [], done = [], lis = [], progressEl = null, actionable = 0;
-  var baseTitle = null;
 
   function emit(e) { if (window.__hudEmit) window.__hudEmit(e); }
   function el(tag, cls, text) {
@@ -45,6 +43,101 @@
     box.innerHTML = '';
     clips.forEach(function (c) { box.appendChild(el('pre', 'hud-clip', c)); });
   }
+
+  /* Observable window.close (mirrors the window.prompt wrapper below). Two
+     scenarios — Compliance level updater, ID extract & redirect — call
+     window.close() the instant they succeed. The userscripts stay untouched:
+     the harness intercepts the call, logs it, shows a plain result panel with a
+     visible countdown, sends a completion record to the launcher, and only then
+     runs the ORIGINAL close. "Keep open" cancels the countdown for inspection;
+     "Close now" closes immediately. The default still closes on its own.
+     Installed at hud.js load time (before any userscript executes), so even the
+     level updater's immediate close-on-reload recovery path is observable. */
+  var CLOSE_COUNTDOWN_S = 7;
+  var origClose = window.close;
+  var closeState = 'idle'; // idle -> pending -> kept | closing
+  var closeTimer = null, closePanel = null, closeCount = null;
+
+  function closeResultText() {
+    // Pages register the concrete outcome (string, or function read at close time).
+    var r = window.__demoCloseResult;
+    try { if (typeof r === 'function') r = r(); } catch (e) { r = null; }
+    return r ? String(r) : 'The script completed its run on this page.';
+  }
+  function sendCompletionRecord(result) {
+    var key = new URLSearchParams(location.search).get('scripts') || 'demo';
+    var rec = { result: result, t: Date.now() };
+    // Persistent fallback: survives launcher reloads, works without an opener.
+    try { localStorage.setItem('kyc_demo_last_run_' + key, JSON.stringify(rec)); } catch (e) {}
+    // Immediate: the launcher tab is the opener of both self-closing windows.
+    try {
+      if (window.opener && !window.opener.closed) {
+        window.opener.postMessage({ type: 'kyc-demo-complete', key: key, result: rec.result, t: rec.t }, location.origin);
+      }
+    } catch (e) {}
+  }
+  function runOriginalClose() {
+    if (closeState === 'closing') return;
+    closeState = 'closing';
+    clearInterval(closeTimer);
+    if (closeCount) closeCount.textContent = 'Closing now.';
+    window.__hudLog('Window closing (original window.close).', 'log');
+    origClose.call(window);
+    // Reached only if the browser refused the close (no window.open opener).
+    setTimeout(function () {
+      if (closeCount) closeCount.textContent =
+        'window.close() was ignored by the browser — this window was not opened via window.open, so it stays open.';
+    }, 400);
+  }
+  function buildClosePanel(result) {
+    if (closePanel) return;
+    injectCss();
+    closePanel = el('div'); closePanel.id = 'demo-close-notice';
+    closePanel.appendChild(el('div', 'close-title', 'Script finished — window.close() called'));
+    closePanel.appendChild(el('div', 'close-result', result));
+    closeCount = el('div', 'close-count', 'This window closes in ' + CLOSE_COUNTDOWN_S + ' s.');
+    closePanel.appendChild(closeCount);
+    var actions = el('div', 'close-actions');
+    var keep = el('button', 'hud-btn', 'Keep open');
+    keep.onclick = function () {
+      if (closeState !== 'pending') return;
+      closeState = 'kept';
+      clearInterval(closeTimer);
+      closeCount.textContent = 'Close cancelled — this window stays open for inspection.';
+      keep.disabled = true;
+      window.__hudLog('Close cancelled — window kept open for inspection.', 'log');
+    };
+    var now = el('button', 'hud-btn', 'Close now');
+    now.onclick = function () { runOriginalClose(); };
+    actions.appendChild(keep); actions.appendChild(now);
+    closePanel.appendChild(actions);
+    document.body.appendChild(closePanel);
+  }
+  window.close = function () {
+    if (closeState !== 'idle') return; // exactly one observable close per page load
+    closeState = 'pending';
+    var result = closeResultText();
+    window.__hudLog('window.close() called by the script — closing in ' + CLOSE_COUNTDOWN_S + ' s. Result: ' + result, 'log');
+    sendCompletionRecord(result);
+    // The level updater guards its about:blank fallback with `if (!window.closed)`.
+    // `closed` is configurable on Window: shadow it so that fallback defers to the
+    // harness while the close is pending. The script itself is not modified.
+    try { Object.defineProperty(window, 'closed', { value: true, configurable: true, writable: true }); } catch (e) {}
+    buildClosePanel(result);
+    var left = CLOSE_COUNTDOWN_S;
+    closeTimer = setInterval(function () {
+      left -= 1;
+      if (left <= 0) { runOriginalClose(); return; }
+      if (closeCount) closeCount.textContent = 'This window closes in ' + left + ' s.';
+    }, 1000);
+  };
+  // Log script-driven window.open calls (the ID redirect's portal hop) to the HUD.
+  var origOpen = window.open;
+  window.open = function () {
+    var w = origOpen.apply(window, arguments);
+    window.__hudLog('window.open() called by the script: ' + String(arguments[0]), 'log');
+    return w;
+  };
   function stepText(node, text) {
     String(text).split(/((?:Alt|Ctrl|Shift|Meta)\+[A-Za-z0-9]+)/g).forEach(function (p) {
       if (/^(?:Alt|Ctrl|Shift|Meta)\+[A-Za-z0-9]+$/.test(p)) node.appendChild(el('kbd', null, p));
@@ -60,35 +153,25 @@
   var CHECKS = {
     'Case router': [null, null, B, null],
     'Verified Paste Loop & Save Slam': [K('Alt+V'), P, null, null, null, CL],
-    'Cross-Frame Signal Relay': [K('Alt+Q', 'Alt+A'), P, null, null],
+    'Cross-Frame Signal Relay': [K('Alt+Q', 'Alt+A'), P, null, null, null],
     'Queue Transfer': [K('Alt+Y', 'Alt+H', 'Alt+U'), null, null, null, N('#/queue')],
     'Compliance Note': [K('Alt+R'), F, P, null, CL],
     'Sanctions Extraction UI': [K('Alt+G'), F, null, null, CL],
     'Automated Account Restriction': [K('Alt+V'), null, null, null, null, CL],
-    'AngularJS Scope Bridge': [K('Alt+W', 'Alt+S'), null, null, CL],
-    'Sanctions Autofill': [K('Alt+E'), F, null, CL],
-    'Note composer': [null, K('Alt+W', 'Alt+S', 'Alt+E'), null, CL],
+    'Note composer': [null, K('Alt+W', 'Alt+S'), K('Alt+E'), null, CL],
     'Automated Translation': [K('Alt+U', 'Alt+J'), null, null, null],
-    'Context multi tool': [S('.req-row'), K('Ctrl+Q'), null, null],
+    'Context multi tool': [S('.req-row'), K('Ctrl+Q'), null, null, null],
     'Profile overview': [null, null],
     'General info': [null, null],
-    'Risk signals': [null, K('Alt+T'), CL],
-    'Auto-Open Reviews': [null, B, null],
-    'Compliance level updater': [null, null, null],
-    'Element Auto-Clicker': [null, AUTO('case-open'), null, null],
-    'Risk flag highlighter': [null, null, S('.sig-controls')],
+    'Risk signals': [null, null, K('Alt+T')],
+    'Auto-Open Reviews': [null, null, B, null],
+    'Compliance level updater': [null, null, null, null],
+    'Element Auto-Clicker': [null, null, AUTO('case-open'), null],
+    'Risk flag highlighter': [null, null, S('.sig-controls'), null],
     'ASCII Transliterator': [S('.sample-row'), K('Alt+T'), P, CL],
-    'Compliance Tag Automation': [K('Alt+C'), null, null, null],
+    'Compliance Tag Automation': [K('Alt+C'), null, null, null, null],
     'ID extract & redirect': [null, null, null]
   };
-  function triggersFor(title) {
-    if (title === 'Profile overview' || title === 'General info') return ['manual'];
-    var map = CHECKS[title] || [];
-    for (var i = 0; i < map.length; i++) {
-      if (map[i] && map[i].t === 'key') return map[i].k.slice();
-    }
-    return ['auto'];
-  }
   function matches(c, e) {
     if (!c) return false;
     if (c.t === 'click') return e.kind === 'pageclick';
@@ -155,27 +238,27 @@
     s.textContent = [
       '#demo-hud{position:fixed;top:12px;right:12px;width:360px;max-height:calc(100vh - 24px);',
       'z-index:7000;display:flex;flex-direction:column;background:#fff;border:1px solid #d8dce1;',
-      'border-radius:6px;color:#1c1e21;',
+      'border-radius:6px;box-shadow:0 4px 14px rgba(28,30,33,.14);color:#1c1e21;',
       'font:12px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}',
-      '.hud-head{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#fff;',
-      'border-bottom:1px solid #d8dce1;border-radius:6px 6px 0 0}',
+      '.hud-head{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#f4f5f7;',
+      'border-bottom:1px solid #d8dce1;border-radius:6px 6px 0 0;font-weight:600}',
       '.hud-collapsed .hud-head{border-bottom:0;border-radius:6px}',
-      '.hud-scenario-name{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.hud-progress{margin-left:auto;font-size:11px;color:#697077;font-weight:600;flex:none}',
-      '.hud-progress.complete{color:#1c1e21}',
+      '.hud-progress{margin-left:auto;font-size:11px;color:#697077;font-weight:600}',
+      '.hud-progress.complete{color:#1a7f37}',
       '.hud-body{padding:10px 12px;overflow-y:auto}',
       '.hud-collapsed .hud-body{display:none}',
-      '.hud-sub{margin:10px 0 4px;color:#697077;font-size:11px;font-weight:600}',
+      '.hud-title{font-weight:600;font-size:13px;margin-bottom:2px}',
+      '.hud-sub{margin:10px 0 4px;color:#697077;text-transform:uppercase;font-size:10px;letter-spacing:.05em}',
       '.hud-steps{list-style:none;margin:0 0 4px;padding:0}',
       '.hud-steps li{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px}',
       '.hud-steps li.info{color:#697077}',
       '.step-box{flex:none;width:16px;height:16px;border:1px solid #b6bdc6;border-radius:3px;background:#fff;position:relative;margin-top:1px}',
-      'li.done .step-box{background:#1c1e21;border-color:#1c1e21}',
+      'li.done .step-box{background:#1a7f37;border-color:#1a7f37}',
       'li.done .step-box::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}',
       'li.done .step-text{color:#697077}',
       '.step-info-mark{flex:none;width:16px;text-align:center;color:#b6bdc6;margin-top:1px}',
       '.step-text{min-width:0}',
-      '.hud-steps kbd{font:inherit;background:none;border:0;padding:0;white-space:nowrap}',
+      '.hud-steps kbd{background:#e5e7eb;border:1px solid #d8dce1;border-radius:3px;padding:0 4px;font-size:11px;white-space:nowrap}',
       '#hud-log{max-height:150px;overflow-y:auto;background:#f4f5f7;border:1px solid #d8dce1;',
       'border-radius:4px;padding:5px 7px;font-family:ui-monospace,Consolas,monospace;font-size:11px}',
       '.hud-line{margin-bottom:2px;word-break:break-word}',
@@ -186,29 +269,19 @@
       'font-family:ui-monospace,Consolas,monospace;font-size:11px}',
       '.hud-btn{background:#fff;color:#1c1e21;border:1px solid #b6bdc6;border-radius:4px;',
       'padding:2px 9px;margin:2px 4px 2px 0;cursor:pointer;font-size:11px}',
-      '.hud-btn:hover{border-color:#1c1e21;color:#1c1e21}',
+      '.hud-btn:hover{border-color:#2f6feb;color:#2f6feb}',
       '.hud-reset{width:100%;margin-top:10px}',
-      '#demo-scenario-banner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 14px;',
-      'color:#1c1e21;font:12px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}',
-      '#demo-scenario-banner .banner-title{font-size:13px;font-weight:600}',
-      '#demo-scenario-banner .banner-trigger{color:#697077}',
-      '#demo-scenario-banner kbd{font:inherit;background:none;border:0;padding:0}'
+      '.hud-note{margin-top:8px;color:#697077;font-size:10px}',
+      '#demo-close-notice{position:fixed;left:12px;bottom:12px;width:380px;max-width:calc(100vw - 24px);',
+      'z-index:7000;background:#fff;border:1px solid #d8dce1;border-radius:6px;',
+      'box-shadow:0 4px 14px rgba(28,30,33,.14);padding:10px 12px;color:#1c1e21;',
+      'font:12px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}',
+      '.close-title{font-weight:600;margin-bottom:4px}',
+      '.close-result{margin-bottom:4px}',
+      '.close-count{color:#697077;margin-bottom:6px}',
+      '.close-actions{display:flex;gap:6px}'
     ].join('');
     document.head.appendChild(s);
-  }
-
-  function renderBanner(title, triggers) {
-    var old = document.getElementById('demo-scenario-banner');
-    if (old) old.remove();
-    var b = el('div'); b.id = 'demo-scenario-banner';
-    b.appendChild(el('strong', 'banner-title', title));
-    b.appendChild(document.createTextNode(' '));
-    triggers.forEach(function (t) {
-      if (/^(?:Alt|Ctrl|Shift|Meta)\+/.test(t)) b.appendChild(el('kbd', 'hud-trigger', t));
-      else b.appendChild(el('span', 'banner-trigger hud-trigger', t));
-      b.appendChild(document.createTextNode(' '));
-    });
-    document.body.insertBefore(b, document.body.firstChild);
   }
 
   window.__hudInit = function (scenario) {
@@ -218,15 +291,9 @@
     if (old) old.remove();
     document.body.classList.add('has-hud');
 
-    var title = String(scenario.title || 'Mock CRM').replace(/\s*\[[^\]]*\]\s*$/, '');
-    var triggers = triggersFor(title);
-    if (baseTitle === null) baseTitle = document.title;
-    document.title = title + ' — ' + baseTitle;
-    renderBanner(title, triggers);
-
     var hud = el('div'); hud.id = 'demo-hud';
     var head = el('div', 'hud-head');
-    head.appendChild(el('span', 'hud-scenario-name', title));
+    head.appendChild(el('span', null, 'Demo HUD'));
     progressEl = el('span', 'hud-progress', '');
     head.appendChild(progressEl);
     var toggle = el('button', 'hud-btn', 'Hide');
@@ -237,9 +304,12 @@
     head.appendChild(toggle);
 
     var body = el('div', 'hud-body');
+    var title = String(scenario.title || 'Mock CRM').replace(/\s*\[[^\]]*\]\s*$/, '');
+    body.appendChild(el('div', 'hud-title', title));
+    body.appendChild(el('div', 'hud-sub', 'How to test this scenario'));
 
     var srcSteps = scenario.steps || [];
-    var texts = ['Click the page once to enable hotkeys and clipboard.'].concat(srcSteps);
+    var texts = ['Click anywhere on the page once so hotkeys and clipboard access work.'].concat(srcSteps);
     var map = CHECKS[title] || [];
     checks = [CLICK];
     for (var i = 0; i < srcSteps.length; i++) checks.push(map[i] || null);
@@ -259,8 +329,8 @@
     body.appendChild(list);
     updateProgress();
 
-    if (scenario.fixtures && scenario.fixtures.length && window.FIXTURES) {
-      body.appendChild(el('div', 'hud-sub', 'Samples'));
+    if (scenario.fixtures && window.FIXTURES) {
+      body.appendChild(el('div', 'hud-sub', 'Seed clipboard (then paste into the target field)'));
       scenario.fixtures.forEach(function (f) {
         var b = el('button', 'hud-btn', f.label);
         b.onclick = function () {
@@ -277,12 +347,12 @@
       });
     }
 
-    body.appendChild(el('div', 'hud-sub', 'Clipboard'));
+    body.appendChild(el('div', 'hud-sub', 'Clipboard mirror (last 3 writes)'));
     var clipsBox = el('div'); clipsBox.id = 'hud-clips'; body.appendChild(clipsBox);
     body.appendChild(el('div', 'hud-sub', 'Event log'));
     var logBox = el('div'); logBox.id = 'hud-log'; body.appendChild(logBox);
 
-    var reset = el('button', 'hud-btn hud-reset', 'Reset demo');
+    var reset = el('button', 'hud-btn hud-reset', 'Reset demo state (GM storage + session + reload)');
     reset.onclick = function () {
       Object.keys(localStorage).forEach(function (k) {
         if (k.indexOf('__gm_demo__') === 0) localStorage.removeItem(k);
@@ -291,6 +361,8 @@
       location.reload();
     };
     body.appendChild(reset);
+    body.appendChild(el('div', 'hud-note',
+      'Run one scenario tab at a time: GM storage is shared across tabs, exactly like Tampermonkey.'));
 
     hud.appendChild(head); hud.appendChild(body);
     document.body.appendChild(hud);
