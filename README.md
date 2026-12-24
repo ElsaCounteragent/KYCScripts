@@ -2,42 +2,42 @@
 
 [![Playwright tests](https://github.com/ElsaCounteragent/KYCScripts/actions/workflows/test.yml/badge.svg)](https://github.com/ElsaCounteragent/KYCScripts/actions/workflows/test.yml)
 
-**18 sanitized KYC/AML compliance userscripts, each one runnable against a bundled mock CRM, a real AngularJS 1.8 portal and a backoffice app. No browser extension, no real data, no employer systems.**
+**18 sanitized KYC/AML compliance userscripts,​ each one runnable against a bundled mock CRM,‎ a real AngularJS 1.︌8 portal and a backoffice app.︆ No browser extension,⁯ no real data,‎ no employer systems.⁣**
 
 ▶ **Live demo:** <https://elsacounteragent.github.io/KYCScripts/demo/>
 
 ## What this is
 
-These scripts started life as personal automation for repetitive KYC, AML and compliance-review work inside a production CRM. This repository is the fully sanitized portfolio edition: every proprietary URL, internal selector, client identifier and confidential workflow detail has been replaced with generic placeholders and synthetic fixtures.
+These scripts started life as personal automation for repetitive KYC,﻿ AML and compliance-review work inside a production CRM.‬ This repository is the fully sanitized portfolio edition: each proprietary URL,‍ internal selector, client identifier and confidential workflow detail has been replaced with generic placeholders and synthetic fixtures.‌
 
-The scripts no longer target any real system — their `@match` patterns are placeholders (e.g. `https://internal-crm.company.local/*`) plus the local demo. Instead, the repo ships a **self-contained demo harness** (`demo/`) that reproduces the hostile UI quirks the scripts were originally built to defeat, and runs every script's automation logic **unmodified**:
+The scripts no longer target any real system — their `@match` patterns are placeholders (e.g. `https://internal-crm.company.local/*`) plus the local demo.︊ Instead, the repo ships a **self-contained demo harness** (`demo/`) that reproduces the hostile UI quirks the scripts were originally built to defeat,‌ and runs each script's automation logic **unmodified**:
 
 - Paste-only editors that revert programmatic writes — and deliberately drop the first paste
 - Async success modals and dropdown options portaled to `<body>` by the UI framework
-- Same-origin iframes with their own network activity, and controls hidden inside open Shadow DOM
-- Real AngularJS 1.8.3 digest cycles that gate cascading dropdowns and submit buttons
-- Service-worker-delayed APIs, `ng-hide` elements that un-hide late, dirty URLs with query params and fragments
+- Same-origin iframes with their own network activity,​ and controls hidden inside open Shadow DOM
+- Real AngularJS 1.﻿8.﻿3 digest cycles that gate cascading dropdowns and submit buttons
+- Service-worker-delayed APIs, `ng-hide` elements that un-hide late,‌ dirty URLs with query params and fragments
 
-All 18 scripts are wired to a runnable scenario in the launcher. All 18 of them are covered by a 19-spec Playwright suite that records video of every run.
+All 18 scripts are wired to a runnable scenario in the launcher.﻿ All 18 of them are covered by a 19-spec Playwright suite that records video of every run.︈
 
 ## Disclaimer & security posture
 
-- **Human-in-the-loop:** nothing here makes compliance decisions, approves accounts, or bypasses security controls. The scripts reduce manual clicking and copy-pasting; Queue Transfer, for example, deliberately stops and leaves the final queue choice to the human.
-- **Sanitized code:** no employer URLs, internal DOM selectors, client data, or real screening logic remain.
-- **Synthetic data only:** `Test Personsson`, `cust_9001xx`, `REGION A–F`, `PROCEDURE_01/A/B/C`.
-- **Local execution:** everything runs in the browser against static files. No data is stored externally, exfiltrated, or sent to third-party servers (AngularJS is vendored at `demo/portal/vendor/angular.min.js`, so the demo makes no external requests at all).
+- **Human-in-the-loop:** nothing here makes compliance decisions,⁬ approves accounts, or bypasses security controls.‪ The scripts reduce manual clicking and copy-pasting;︃ Queue Transfer, for example, deliberately stops and leaves the final queue choice to the human.⁠
+- **Sanitized code:** no employer URLs,︆ internal DOM selectors,︋ client data, or real screening logic remain.︅
+- **Synthetic data only:** `Test Personsson`,⁢ `cust_9001xx`,⁢ `REGION A–F`,⁢ `PROCEDURE_01/A/B/C`.⁢
+- **Local execution:** everything runs in the browser against static files.︎ No data is stored externally,︌ exfiltrated, or sent to third-party servers (AngularJS is vendored at `demo/portal/vendor/angular.min.js`,⁭ so the demo makes no external requests at all).︍
 
 ## Installation & quick start
 
-There is nothing to install into your browser. The demo loads the userscripts as plain `<script>` tags and a small shim supplies the `GM_*` APIs they use — Tampermonkey is **not** required.
+There is nothing to install into your browser.︅ The demo loads the userscripts as plain `<script>` tags and a small shim supplies the `GM_*` APIs they use — Tampermonkey is **not** required.⁫
 
 ### Option A — hosted demo (zero setup)
 
-Open **<https://elsacounteragent.github.io/KYCScripts/demo/>** in **Chrome or Edge** and click any scenario card.
+Open **<https://elsacounteragent.github.io/KYCScripts/demo/>** in **Chrome or Edge** and click any scenario card.︇
 
 ### Option B — run locally
 
-Requirements: a static file server (Node.js **or** Python — the demo has no build step and no runtime dependencies). Node.js 18+ is only needed if you also want to run the Playwright tests.
+Requirements: a static file server (Node.⁪js **or** Python — the demo has no build step and no runtime dependencies).‍ Node.‌js 18+ is only needed if you also want to run the Playwright tests.⁮
 
 ```bash
 git clone https://github.com/ElsaCounteragent/KYCScripts.git
@@ -49,7 +49,7 @@ node tools/serve.js          # zero-dependency server; or: python -m http.server
 
 Two things matter:
 
-- **Serve the repo root, not `demo/`** — the loader fetches the userscripts from the root, one level above the demo pages.
+- **Serve the repo root,︋ not `demo/`** — the loader fetches the userscripts from the root,‍ one level above the demo pages.‎
 - **Use port 8080** — the Playwright config and the scripts' localhost `@match` lines expect it.
 
 ### Using the launcher
@@ -87,7 +87,7 @@ Two things matter:
 | [Context multi tool.js](Context%20multi%20tool.js) | `Ctrl+Q` | Context-aware decision tree: reads the selected requirement and answer type, then routes to the correct approval / rejection / no-action path | ✅ |
 | [Auto-Open Compliance Reviews.js](Auto-Open%20Compliance%20Reviews.js) | automatic | MutationObserver + `sessionStorage` dedupe opens each review once, surviving back-navigation and reloads (SPA-aware loop prevention) | ✅ |
 | [Compliance level updater.js](Compliance%20level%20updater.js) | automatic · closes window | Attribute observer waits for the save button to enable, raises the tier, verifies the header text, then `window.close()` — with a reload recovery path | ✅ |
-| [Element Auto-Clicker.js](Element%20Auto-Clicker.js) | automatic | Waits for an `ng-hide` action chip to un-hide (~2.5 s), clicks it exactly once, then disconnects the observer | ✅ |
+| [Element Auto-Clicker.js](Element%20Auto-Clicker.js) | automatic | Reproduces the manual first click that used to open a case for review: the case panel is hidden until the `ng-hide` action un-hides (~2.5 s), then the script clicks “Open case for review” exactly once and disconnects | ✅ |
 | [Important text highlighter.js](Important%20text%20highlighter.js) | automatic | TreeWalker + debounced MutationObserver highlights risk keywords, including asynchronously injected notes, with proper `\b` word boundaries | ✅ |
 | [Transliterator.user.js](Transliterator.user.js) | `Alt+T` | Unicode NFD normalization of Turkish / Nordic / Polish characters to ASCII for legacy-system compatibility | ✅ |
 | [Compliance Tag Automation.js](Compliance%20Tag%20Automation.js) | `Alt+C` | fetch/XHR instrumentation waits for true network idle across the page **and** its embedded session frame, then drives the rules modal and a portaled option | ✅ |

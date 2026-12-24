@@ -97,6 +97,8 @@ test('Automated Translation submits only after the model registers', async ({ pa
 
 test('Context multi tool approves a standard requirement end to end', async ({ page }) => {
   await bootPortal(page, '/demo/portal/index.html?scripts=multitool#/compliance/profile/900123/requirements');
+  // The Element Auto-Clicker case demo is gated to its own scenario.
+  await expect(page.locator('#auto-case-demo')).toHaveCount(0);
   await page.locator('.req-row', { hasText: 'Address Verification (POR)' }).click();
   await page.keyboard.press('Control+q');
   await expect(
@@ -233,7 +235,7 @@ test('Auto-Open Reviews opens a review once and survives back-navigation via ses
   await expect(p).toHaveURL(/overview/);
 });
 
-test('Element Auto-Clicker clicks the late-unhiding chip exactly once', async ({ page, context }) => {
+test('Element Auto-Clicker opens the hidden case for review exactly once', async ({ page, context }) => {
   // Witness: count clicks on the workflow chip, mirrored to localStorage.
   await context.addInitScript(() => {
     window.addEventListener('DOMContentLoaded', () => {
@@ -260,8 +262,49 @@ test('Element Auto-Clicker clicks the late-unhiding chip exactly once', async ({
   ]);
   // Chip un-hides after ~2.5 s and is clicked exactly once.
   await expect.poll(() => p.evaluate(() => localStorage.getItem('chip_clicks')), { timeout: 30000 }).toBe('1');
-  await p.waitForTimeout(3000); // prove there is no second click
+
+  // The automated click opens the case and leaves a visible attribution trail.
+  await expect(p.locator('#case-review-panel')).toBeVisible();
+  await expect(p.locator('#case-review-panel')).toContainText('Test Personsson');
+  await expect(p.locator('#case-review-panel')).toContainText('LOW-confidence name match');
+  await expect(p.locator('#case-review-locked')).toHaveCount(0);
+  await expect(p.locator('.workflow-chip')).toContainText('opened automatically');
+  await expect(p.locator('#hud-log')).toContainText('opened automatically');
+
+  // Barebones: the auto-open is communicated statically — no animation, transition or shadow.
+  const styleOf = sel => p.locator(sel).evaluate(el => {
+    const s = getComputedStyle(el);
+    return { animation: s.animationName, transition: s.transitionDuration, shadow: s.boxShadow };
+  });
+  expect(await styleOf('.workflow-chip')).toEqual({ animation: 'none', transition: '0s', shadow: 'none' });
+  expect(await styleOf('#case-review-panel')).toEqual({ animation: 'none', transition: '0s', shadow: 'none' });
+
+  await p.waitForTimeout(2500); // prove there is no second click
   expect(await p.evaluate(() => localStorage.getItem('chip_clicks'))).toBe('1');
+
+  // Back/revisit inside the same page load must not click again; the case stays open.
+  await p.evaluate(() => { location.hash = '#/compliance/profile/900123/notes'; });
+  await expect(p.locator('textarea[ng-model="ctrl.note.description"]')).toBeVisible();
+  await p.evaluate(() => { location.hash = '#/compliance/profile/900123/requirements'; });
+  await p.waitForTimeout(3500);
+  expect(await p.evaluate(() => localStorage.getItem('chip_clicks'))).toBe('1');
+  await expect(p.locator('#case-review-panel')).toBeVisible();
+  await expect(p.locator('.workflow-chip')).toContainText('opened automatically');
+});
+
+test('Element Auto-Clicker case stays closed until the userscript performs the click', async ({ page }) => {
+  // Block only the userscript: without it, the same page must never open the case by itself.
+  await page.route(
+    url => decodeURIComponent(url.pathname).endsWith('/Element Auto-Clicker.js'),
+    route => route.abort()
+  );
+  await page.goto('/demo/portal/index.html?scripts=elementclicker&scenario=elementclicker#/compliance/profile/900123/requirements');
+  await expect(page.locator('#case-review-locked')).toBeVisible();
+  await expect(page.locator('.workflow-chip')).toContainText('Open case for review');
+  await page.waitForTimeout(4000);
+  await expect(page.locator('#case-review-locked')).toBeVisible();
+  await expect(page.locator('#case-review-panel')).toHaveCount(0);
+  await expect(page.locator('.workflow-chip')).not.toContainText('opened automatically');
 });
 
 test('ID extract & redirect parses the dirty URL, opens the portal overview and closes the backoffice tab', async ({ page, context }) => {

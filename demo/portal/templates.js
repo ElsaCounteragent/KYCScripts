@@ -131,17 +131,59 @@ angular.module('portalApp').run(['$templateCache', function ($templateCache) {
   $templateCache.put('tpl-requirements', `
 <div class="page-head">
   <div>
-    <div class="eyebrow">Compliance workspace · context-aware decision tree</div>
+    <div class="eyebrow" ng-if="(ctrl.scriptKeys || '').indexOf('elementclicker') !== -1">Compliance workspace · case review</div>
+    <div class="eyebrow" ng-if="(ctrl.scriptKeys || '').indexOf('elementclicker') === -1">Compliance workspace · context-aware decision tree</div>
     <h1>Requirements &amp; questionnaires</h1>
-    <p class="lede">Ctrl+Q reads the selected requirement and the customer's answer, then routes to the correct approval or rejection path. Switch the answer scenario in the Demo bench to walk every branch.</p>
+    <p class="lede" ng-if="(ctrl.scriptKeys || '').indexOf('elementclicker') !== -1">The case below is closed on load: its action is hidden with <code>ng-hide</code> behind the “waiting for the case action…” control. About 2.5 seconds after the page opens, the Element Auto-Clicker userscript clicks <strong>Open case for review</strong> once — no manual input — and the case opens by itself.</p>
+    <p class="lede" ng-if="(ctrl.scriptKeys || '').indexOf('elementclicker') === -1">Ctrl+Q reads the selected requirement and the customer's answer, then routes to the correct approval or rejection path. Switch the answer scenario in the Demo bench to walk every branch.</p>
   </div>
-  <div class="hotkey-chips"><span class="hk"><kbd>Ctrl</kbd>+<kbd>Q</kbd> run multi-tool</span></div>
+  <div class="hotkey-chips" ng-if="(ctrl.scriptKeys || '').indexOf('elementclicker') !== -1"><span class="hk">auto · no input needed</span><span class="hk">~2.5 s</span></div>
+  <div class="hotkey-chips" ng-if="(ctrl.scriptKeys || '').indexOf('elementclicker') === -1"><span class="hk"><kbd>Ctrl</kbd>+<kbd>Q</kbd> run multi-tool</span></div>
 </div>
-<div style="margin-bottom:14px">
-  <span ng-if="ctrl.workflowLinks.length == 1" class="workflow-chip" ng-click="ctrl.runWorkflow()">
-    <span ng-show="!ctrl.workflowObj.openAction">{{ctrl.workflowLinks[0].label}}</span>
-    <span ng-show="ctrl.workflowObj.openAction">waiting for workflow action…</span>
-  </span>
+<div class="auto-case" id="auto-case-demo" ng-if="(ctrl.scriptKeys || '').indexOf('elementclicker') !== -1">
+  <div class="case-control-row">
+    <span ng-if="ctrl.workflowLinks.length == 1" class="workflow-chip"
+          ng-class="{'auto-opened': ctrl.caseReview.opened}"
+          ng-click="ctrl.openCaseForReview($event)">
+      <span ng-show="!ctrl.workflowObj.openAction" class="wf-action">{{ctrl.caseReview.opened ? 'Case open' : ctrl.workflowLinks[0].label}}</span>
+      <span ng-if="ctrl.workflowObj.openAction" class="wf-waiting"><i class="wf-dot"></i>waiting for the case action…</span>
+      <span class="wf-auto-badge" ng-if="ctrl.caseReview.opened">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l6 6L20 6"/></svg>
+        {{ctrl.caseReview.openedBy === 'auto' ? 'opened automatically' : 'opened manually'}}
+      </span>
+    </span>
+    <span class="case-hint" ng-if="!ctrl.caseReview.opened">Closed on load — the auto-clicker performs this click for you.</span>
+    <span class="case-hint ok" ng-if="ctrl.caseReview.opened">Opened at {{ctrl.caseReview.openedAt}}</span>
+  </div>
+  <div class="case-locked" id="case-review-locked" ng-if="!ctrl.caseReview.opened">
+    <span class="lock-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    </span>
+    <div>
+      <b>Case review is closed</b>
+      <div class="sub">The case panel appears only after “Open case for review” is clicked. In this scenario the userscript clicks it automatically, about 2.5 s after load.</div>
+    </div>
+  </div>
+  <div class="case-panel" id="case-review-panel" ng-if="ctrl.caseReview.opened">
+    <div class="case-panel-head">
+      <div>
+        <div class="eyebrow">Case {{ctrl.caseReview.caseId}} · {{ctrl.caseReview.openedBy === 'auto' ? 'opened automatically' : 'opened manually'}} at {{ctrl.caseReview.openedAt}}</div>
+        <h2>{{ctrl.caseReview.caseId}} — {{ctrl.profile.name}}</h2>
+      </div>
+      <span class="pill warn">Pending review</span>
+    </div>
+    <div class="case-profile-grid">
+      <div class="pg-item"><b>Customer ID</b>{{ctrl.profile.id}}</div>
+      <div class="pg-item"><b>Login</b>{{ctrl.profile.login}}</div>
+      <div class="pg-item"><b>Country</b>{{ctrl.profile.country}}</div>
+      <div class="pg-item"><b>Tier</b>{{ctrl.profile.tier}}</div>
+    </div>
+    <div class="case-note">
+      <div class="q-label">Review note</div>
+      <p>Screening returned a LOW-confidence name match. Confirm the customer's ID place of birth and request an updated proof of residence before recording a disposition.</p>
+    </div>
+    <div class="case-meta">This panel was hidden until the auto-clicker opened it. The observer disconnects after the single click, so re-entering this page in the same load will not click again. Reload to reset.</div>
+  </div>
 </div>
 <div class="toolbar">
   <input class="search" ng-model="ctrl.reqSearch" placeholder="Search requirements…">

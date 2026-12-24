@@ -84,8 +84,13 @@
         { ctx: 'Enhanced Due Diligence (EDD)', tab: 'notes' },
         { ctx: 'Regional License Verification', tab: 'general' }
       ];
-      ctrl.workflowLinks = [{ id: 'W-1', label: 'Resume compliance workflow' }];
+      ctrl.workflowLinks = [{ id: 'W-1', label: 'Open case for review' }];
       ctrl.workflowObj = { openAction: true };
+      // Element Auto-Clicker scenario: the case stays closed until the action span
+      // un-hides and the real userscript clicks it. State lives for the whole page
+      // load, so Back/revisit does not reopen or re-click; reload reseeds it.
+      ctrl.caseReview = { opened: false, openedBy: null, openedAt: null,
+        caseId: 'CR-' + ctrl.route.id + '-017' };
       ctrl.signalNotes = [
         { t: '09:58', text: 'Screening refresh: SANCTIONS FLAG persists; route to ENHANCED DUE DILIGENCE.' },
         { t: '10:04', text: 'Document upload UNVERIFIED — DATA MISMATCH on expiry date.' }
@@ -224,7 +229,29 @@
       toast('Compliance tier updated: ' + ctrl.profile.tier);
       if (ctrl.bench.reloadSave) { location.reload(); }
     };
-    ctrl.runWorkflow = function () { toast('Compliance workflow resumed'); logActivity('Workflow action triggered'); };
+    // The Element Auto-Clicker userscript dispatches targetBtn.click(), so the
+    // event arrives untrusted with detail 0. A human click is trusted (detail 1).
+    ctrl.openCaseForReview = function ($event) {
+      var auto = !$event || !$event.isTrusted || $event.detail === 0;
+      if (ctrl.caseReview.opened) {
+        toast('Case ' + ctrl.caseReview.caseId + ' is already open for review');
+        return;
+      }
+      ctrl.caseReview.opened = true;
+      ctrl.caseReview.openedBy = auto ? 'auto' : 'manual';
+      ctrl.caseReview.openedAt = now();
+      logActivity('Case ' + ctrl.caseReview.caseId + ' opened ' + (auto ? 'automatically' : 'manually') + ' for review');
+      if (auto) {
+        // The HUD mirrors __hudLog into its event log, which is the lasting trace.
+        if (window.__hudLog) {
+          window.__hudLog('Case ' + ctrl.caseReview.caseId + ' opened automatically by the auto-clicker — no manual input.', 'ok');
+        }
+        if (window.__hudEmit) { window.__hudEmit({ kind: 'auto', key: 'case-open' }); }
+        toast('Case opened automatically — review panel is now visible');
+      } else {
+        toast('Case opened for review');
+      }
+    };
     ctrl.openReview = function (item) {
       location.hash = '#/compliance/profile/' + ctrl.profile.id + '/' + item.tab;
     };
@@ -282,7 +309,11 @@
       } catch (e) { toast('Clipboard unavailable', 'warn'); }
     };
     ctrl.resetState = function () {
+      // The auto-open demo is armed once per page load; a profile-state reset must
+      // not close a case the userscript already opened (its observer is gone).
+      var caseReview = ctrl.caseReview, workflowObj = ctrl.workflowObj;
       seed(); resetNote();
+      ctrl.caseReview = caseReview; ctrl.workflowObj = workflowObj;
       ctrl.selectedReq = null; ctrl.qEdit = false;
       ctrl.translationModal.open = false; ctrl.reviewModal.open = false; ctrl.tierModal.open = false;
       ctrl.activeDoc = ctrl.documents[0];
@@ -318,93 +349,59 @@
     var TAB_SCENARIO = { notes: 'notes', translation: 'translation', requirements: 'requirements', overview: 'overview', general: 'general', signals: 'signals' };
     var SCENARIOS = {
       notes: { title: 'Note composer', steps: [
-      'Scope Bridge uses the Standard form; Sanctions Autofill uses the Sanctions form. Switch between them in the Demo bench on the left.',
-      'For Scope Bridge press Alt+W (or Alt+S to skip the first dialog). Paste the sample into the first dialog, then a reference number into the second.',
-      'For Sanctions Autofill, copy a sanctions sample below, press Alt+E, and allow clipboard access when asked.',
-      'Dependent choices only appear after the page finishes updating. Raise "Cascade latency" to watch the script wait for them.',
-      'The scope inspector and update counter refresh live; the finished note lands in the clipboard panel below.'
-    ],
+        'Scope Bridge uses the Standard form; Sanctions Autofill uses the Sanctions form — switch in the Demo bench.',
+        'Alt+W: paste the bridge sample into the first prompt, then a reference ID (e.g. 555123). Alt+S skips the first prompt.',
+        'Alt+E: seed a sanctions fixture, then press Alt+E and allow clipboard read.',
+        'Dependent options only render after a real digest — raise Cascade latency to watch the scripts poll.',
+        'Scope inspector + digest counter update live; templates land in the clipboard mirror.'],
         fixtures: [{ key: 'bridgeInput', label: 'Bridge input sample' }, { key: 'sanctionsLow', label: 'Sanctions Low' },
-          { key: 'sanctionsHigh', label: 'Sanctions High' }, { key: 'falsePositive', label: 'False positive' }]
-      },
-            scopebridge: { title: 'AngularJS Scope Bridge', steps: [
-      'Press Alt+W. Paste the bridge sample into the first dialog, then a reference number (e.g. 555123) into the second. Alt+S skips the first dialog.',
-      'The four linked dropdowns are filled through the real AngularJS scope, not by clicking.',
-      'Dependent choices only appear after the page finishes updating. Raise "Cascade latency" in the Demo bench to watch the script wait.',
-      'Subject and Description are filled in, and the finished note is copied to your clipboard.'
-    ],
-        fixtures: [{ key: 'bridgeInput', label: 'Bridge input sample' }] },
-      sanctionsfill: { title: 'Sanctions Autofill', steps: [
-      'Copy a sanctions sample below (or your own text), then press Alt+E and allow clipboard access when asked.',
-      'The region and indication are pulled out of the text; unrelated keywords far away are ignored.',
-      'The linked dropdowns fill through the real AngularJS scope, then Subject and Description are filled in.',
-      'The finished note is copied to your clipboard. Read it in the clipboard panel below.'
-    ],
-        fixtures: [{ key: 'sanctionsLow', label: 'Sanctions Low' }, { key: 'sanctionsHigh', label: 'Sanctions High' },
-                   { key: 'falsePositive', label: 'False positive' }] },
-      tagautomation: { title: 'Compliance Tag Automation', steps: [
-      'Press Alt+C on the overview page.',
-      'The script moves to General info and waits until the page and its embedded session frame have no pending network requests.',
-      'The compliance rules form opens; the script waits for its background requests to finish too.',
-      'The reason option lives outside the form in the page body; the script finds it and clicks it with a full mouse sequence, then saves.',
-      'The new "Periodic review" rule appears in the compliance rules list.'
-    ], fixtures: [] },
+                   { key: 'sanctionsHigh', label: 'Sanctions High' }, { key: 'falsePositive', label: 'False positive' }] },
       translation: { title: 'Automated Translation', steps: [
-      'Press Alt+U for German, or Alt+J for Romanian.',
-      'A form opens; the language and "Native Speaker" are chosen and your text is inserted.',
-      'The Submit button only becomes available once the page has registered the text; the script then clicks it.',
-      'The new translation appears in the document record below.'
-    ], fixtures: [] },
+        'Press Alt+U (German, id 98) or Alt+J (Romanian, id 77).',
+        'The modal opens; Native Speaker + language are selected and the text inserted.',
+        'Submit enables only after Angular registers the model — then the script clicks it.',
+        'The translation appears in the document record below.'], fixtures: [] },
       requirements: { title: 'Context multi tool', steps: [
-      'Click a requirement in the list to select it.',
-      'Press Ctrl+Q (use Ctrl, not Cmd, on a Mac).',
-      'For questionnaire rows, change the customer answer in the Demo bench: a typo gets approved, a new ID needs no action, "cannot remember" is marked not relevant.',
-      'For standard rows the script adds a review, approves it and confirms, all on its own.',
-      'The status badges and review history update as it runs.'
-    ], fixtures: [] },
+        'Click a requirement row to select it.',
+        'Press Ctrl+Q (Ctrl, not Cmd, on macOS).',
+        'Questionnaire rows: switch the answer scenario in the Demo bench — typo -> Approved, new ID -> no action, can\'t remember -> NotRelevant + Invalid answer.',
+        'Standard rows: Add review -> Approved -> OK, fully automated.',
+        'Status pills and review history update live.'], fixtures: [] },
       overview: { title: 'Profile overview', steps: [
-      'The manual controls here all work: you can edit the compliance tier and open review items yourself.',
-      'Auto-Open Reviews and the Compliance level updater automate this same page.'
-    ], fixtures: [] },
+        'Manual flows here are fully working: edit the compliance tier and open review items.',
+        'Auto-Open Reviews and the Compliance level updater automate this page.'], fixtures: [] },
       general: { title: 'General info', steps: [
-      'Edit and save profile fields, and add or remove compliance rules (with an undo option).',
-      'The rules form is what Compliance Tag Automation fills in: add a rule, pick a reason, save.'
-    ], fixtures: [] },
+        'Edit and save profile fields; add or remove compliance rules (with undo).',
+        'The rules modal is the Compliance Tag Automation target: Add rule, pick a reason, save.'], fixtures: [] },
       signals: { title: 'Risk signals', steps: [
-      'The highlighter reads the text on this page and marks risk phrases.',
-      'New analyst notes appear over time and get marked automatically.',
-      'Copy an international name below, press Alt+T, and paste it into the dialog to turn it into plain ASCII.'
-    ], fixtures: [] },
+        'The highlighter scans text nodes with a TreeWalker and marks risk flags.',
+        'Analyst notes inject asynchronously — the debounced MutationObserver picks them up.',
+        'Copy an international name below, press Alt+T, and paste to transliterate it to ASCII.'], fixtures: [] },
       autoopen: { title: 'Auto-Open Reviews', steps: [
-      'On load, the first matching review is opened for you automatically.',
-      'The page remembers which customer it already opened.',
-      'Press the browser Back button to return to the overview: the same review is not opened again.',
-      'Reload the page: it still remembers, so there is still no duplicate click.'
-    ], fixtures: [] },
+        'On load, the first matching review item is opened automatically (you are routed to its tab).',
+        'A sessionStorage key records the opened customer ID.',
+        'Use the browser Back button to return to the overview: the item is NOT opened again (dedupe).',
+        'Reload the page — the key persists for the session, so still no duplicate click.'], fixtures: [] },
       levelupdater: { title: 'Compliance level updater', steps: [
-      'This window was opened by the launcher, so the script is allowed to close it when done.',
-      'The status is Approved and the tier is not yet Tier-3, so the script raises it to Tier-3 and saves.',
-      'The header updates, then the window closes itself. That closing is the script working.',
-      'To see the recovery path: reopen this scenario, tick "Simulate post-save reload" on the overview, and run it again.'
-    ], fixtures: [] },
+        'This window was opened via window.open so window.close() is permitted.',
+        'Status is Approved and tier is not Tier-3, so the script edits the tier to Tier-3 and saves.',
+        'The header text updates, then the window closes itself — that is the script working.',
+        'To see the recovery path: reopen, tick "Simulate post-save reload" on the overview, and run again.'], fixtures: [] },
       elementclicker: { title: 'Element Auto-Clicker', steps: [
-      'The workflow button starts hidden on this page.',
-      'After about 2.5 seconds it appears; the script notices and clicks it exactly once.',
-      'It then stops watching, so leaving and coming back will not click it again.',
-      'Reload the page to reset the demonstration.'
-    ], fixtures: [] },
+        'Closed on load: the control reads “waiting for the case action…” and the real action (“Open case for review”) carries the ng-hide class.',
+        'About 2.5 s after load the action un-hides, the MutationObserver sees the sibling ng-if leave the DOM, and the userscript clicks the control once — no manual input.',
+        'The control turns green and keeps a static “opened automatically” badge. The case review panel appears below with a synthetic customer header and review note.',
+        'Exactly once per page load: the observer disconnects after the click, so Back/forward and revisiting this route do not click again. Reload to re-arm the demo.'], fixtures: [] },
       highlighter: { title: 'Risk flag highlighter', steps: [
-      'The briefing and the starting notes are read and marked about 1.5 seconds after load.',
-      'New analyst notes appear every few seconds and get marked as they arrive.',
-      'Use the auto-inject toggle or press "Inject note now" to add notes yourself.',
-      'Different kinds of flag use different colours (amber, green, red).'
-    ], fixtures: [] },
+        'The briefing and seeded notes are scanned ~1.5s after load and flagged.',
+        'Analyst notes inject every few seconds; the debounced observer highlights the new text.',
+        'Toggle auto-inject or press "Inject note now" to drive it manually.',
+        'Different flags use different colors (amber / green / red).'], fixtures: [] },
       transliterator: { title: 'ASCII Transliterator', steps: [
-      'Copy one international name from the samples card (select it, then Ctrl+C).',
-      'Press Alt+T. A browser dialog opens on top of the page.',
-      'Paste the name you copied into that dialog and press OK.',
-      'The plain-ASCII version is copied to your clipboard. Read it in the clipboard panel below.'
-    ], fixtures: [] }
+        'Copy one international name from the samples card (select it, then Ctrl+C).',
+        'Press Alt+T. A browser prompt dialog opens on top of the page.',
+        'Paste the name you copied into that prompt and press OK.',
+        'The script returns the ASCII version to your clipboard; read it in the clipboard mirror below.'], fixtures: [] }
     };
     function applyRoute() {
       var r = parseHash();
@@ -412,18 +409,22 @@
       ctrl.route = r;
       ctrl.profile.id = r.id; ctrl.profile.login = 'cust_' + r.id;
       ctrl.selectedReq = null; ctrl.qEdit = false;
-      if (r.tab === 'requirements') {
+      if (r.tab === 'requirements' && !ctrl.caseReview.opened) {
+        // Arm the ~2.5 s un-hide once per page load. After the case is opened the
+        // observer is gone, so re-entering the route must not look like a re-arm.
+        ctrl.caseReview.caseId = 'CR-' + r.id + '-017';
         ctrl.workflowObj.openAction = true;
         $timeout(function () { ctrl.workflowObj.openAction = false; }, 2500);
       }
       var key = params.get('scenario') || TAB_SCENARIO[r.tab] || 'overview';
-      if (key === 'notes') {
-        // The notes page is shared: name the scenario after the script actually loaded.
-        var firstKey = ctrl.scriptKeys.split(',')[0].trim();
-        key = firstKey === 'sanctionsfill' ? 'sanctionsfill' : 'scopebridge';
-      }
       var sc = SCENARIOS[key] || SCENARIOS[TAB_SCENARIO[r.tab]] || SCENARIOS.overview;
-      if (window.__hudInit) { window.__hudInit({ title: sc.title + '  [' + ctrl.scriptKeys + ']', steps: sc.steps, fixtures: sc.fixtures }); }
+      if (window.__hudInit) {
+        window.__hudInit({ title: sc.title + '  [' + ctrl.scriptKeys + ']', steps: sc.steps, fixtures: sc.fixtures });
+        // Re-entering the route rebuilds the HUD; keep the auto-open step ticked.
+        if (r.tab === 'requirements' && ctrl.caseReview.opened && ctrl.caseReview.openedBy === 'auto' && window.__hudEmit) {
+          window.__hudEmit({ kind: 'auto', key: 'case-open' });
+        }
+      }
       if (!$scope.$$phase && !$scope.$root.$$phase) { $scope.$apply(); }
     }
     window.addEventListener('hashchange', applyRoute);
