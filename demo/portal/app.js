@@ -325,7 +325,30 @@
       'The scope inspector and update counter refresh live; the finished note lands in the clipboard panel below.'
     ],
         fixtures: [{ key: 'bridgeInput', label: 'Bridge input sample' }, { key: 'sanctionsLow', label: 'Sanctions Low' },
-                   { key: 'sanctionsHigh', label: 'Sanctions High' }, { key: 'falsePositive', label: 'False positive' }] },
+          { key: 'sanctionsHigh', label: 'Sanctions High' }, { key: 'falsePositive', label: 'False positive' }]
+      },
+            scopebridge: { title: 'AngularJS Scope Bridge', steps: [
+      'Press Alt+W. Paste the bridge sample into the first dialog, then a reference number (e.g. 555123) into the second. Alt+S skips the first dialog.',
+      'The four linked dropdowns are filled through the real AngularJS scope, not by clicking.',
+      'Dependent choices only appear after the page finishes updating. Raise "Cascade latency" in the Demo bench to watch the script wait.',
+      'Subject and Description are filled in, and the finished note is copied to your clipboard.'
+    ],
+        fixtures: [{ key: 'bridgeInput', label: 'Bridge input sample' }] },
+      sanctionsfill: { title: 'Sanctions Autofill', steps: [
+      'Copy a sanctions sample below (or your own text), then press Alt+E and allow clipboard access when asked.',
+      'The region and indication are pulled out of the text; unrelated keywords far away are ignored.',
+      'The linked dropdowns fill through the real AngularJS scope, then Subject and Description are filled in.',
+      'The finished note is copied to your clipboard. Read it in the clipboard panel below.'
+    ],
+        fixtures: [{ key: 'sanctionsLow', label: 'Sanctions Low' }, { key: 'sanctionsHigh', label: 'Sanctions High' },
+                   { key: 'falsePositive', label: 'False positive' }] },
+      tagautomation: { title: 'Compliance Tag Automation', steps: [
+      'Press Alt+C on the overview page.',
+      'The script moves to General info and waits until the page and its embedded session frame have no pending network requests.',
+      'The compliance rules form opens; the script waits for its background requests to finish too.',
+      'The reason option lives outside the form in the page body; the script finds it and clicks it with a full mouse sequence, then saves.',
+      'The new "Periodic review" rule appears in the compliance rules list.'
+    ], fixtures: [] },
       translation: { title: 'Automated Translation', steps: [
       'Press Alt+U for German, or Alt+J for Romanian.',
       'A form opens; the language and "Native Speaker" are chosen and your text is inserted.',
@@ -394,6 +417,11 @@
         $timeout(function () { ctrl.workflowObj.openAction = false; }, 2500);
       }
       var key = params.get('scenario') || TAB_SCENARIO[r.tab] || 'overview';
+      if (key === 'notes') {
+        // The notes page is shared: name the scenario after the script actually loaded.
+        var firstKey = ctrl.scriptKeys.split(',')[0].trim();
+        key = firstKey === 'sanctionsfill' ? 'sanctionsfill' : 'scopebridge';
+      }
       var sc = SCENARIOS[key] || SCENARIOS[TAB_SCENARIO[r.tab]] || SCENARIOS.overview;
       if (window.__hudInit) { window.__hudInit({ title: sc.title + '  [' + ctrl.scriptKeys + ']', steps: sc.steps, fixtures: sc.fixtures }); }
       if (!$scope.$$phase && !$scope.$root.$$phase) { $scope.$apply(); }
