@@ -1,14 +1,14 @@
+
 /* Mock CRM layout. Tokens + shared primitives: ../base.css */
 .topbar{display:flex;gap:6px;align-items:center;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
 .topbar .brand{font-weight:700;margin-right:8px}
 .topbar a{padding:4px 9px;border-radius:4px;text-decoration:none}
 .topbar a:hover{background:var(--soft)}
-.topbar .badge{margin-left:auto}
 #app{max-width:860px;margin:16px auto;padding:0 16px 32px}
 body.frame{background:var(--surface);padding:10px}
 body.frame #app{max-width:none;margin:0;padding:0}
 .chk{color:var(--muted);font-size:12px}
-.rich-text-editor{min-height:140px;background:var(--surface);border:1px dashed #b6bdc6;border-radius:4px;padding:10px;white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:12px;outline:none}
+.rich-text-editor{min-height:140px;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:10px;white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:12px;outline:none}
 .rich-text-editor:focus{border-color:var(--accent)}
 table.queue{width:100%;border-collapse:collapse;background:var(--surface)}
 table.queue th,table.queue td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
@@ -17,12 +17,12 @@ table.queue th{color:var(--muted);font-weight:600;font-size:12px}
 .custom-select{position:relative;display:flex;align-items:center;gap:6px}
 .custom-select label{color:var(--muted);font-size:12px}
 .select-choice{cursor:pointer;color:var(--muted);user-select:none}
-.custom-select-portal{position:absolute;z-index:6000;list-style:none;margin:0;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow)}
+.custom-select-portal{position:absolute;z-index:6000;list-style:none;margin:0;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:6px}
 .custom-select-item{padding:6px 12px;border-radius:4px;cursor:pointer}
 .custom-select-item:hover{background:var(--soft)}
 .modal-overlay{position:fixed;inset:0;background:rgba(28,30,33,.35);z-index:6500;display:flex;align-items:center;justify-content:center}
-.modal-dialog{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;min-width:320px;max-width:420px;box-shadow:var(--shadow)}
+.modal-dialog{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;min-width:320px;max-width:420px}
 .modal-title{font-weight:600;margin-bottom:8px}
-.toast{position:fixed;left:16px;bottom:16px;z-index:6600;background:var(--accent);color:#fff;border-radius:4px;padding:8px 14px}
+.toast{position:fixed;left:16px;bottom:16px;z-index:6600;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:8px 14px;font-size:12px}
 iframe{background:var(--surface);border:1px solid var(--line);border-radius:4px}
 @media (min-width:1100px){body.has-hud{padding-right:392px}}
