@@ -113,13 +113,17 @@ test('Context multi tool approves a standard requirement end to end', async ({ p
   ).toHaveText('Approved');
 });
 
-test('Highlighter marks seeded and asynchronously injected risk flags', async ({ page }) => {
+test('Highlighter marks the risk flags already on the page (whole-word, no inject UI)', async ({ page }) => {
   await bootPortal(page, '/demo/portal/index.html?scripts=highlighter&scenario=highlighter#/compliance/profile/900123/signals');
   await expect(page.locator('mark.alert-highlighter-mark:visible').first()).toBeVisible();
   const seeded = await page.locator('mark.alert-highlighter-mark').count();
   expect(seeded).toBeGreaterThan(5);
-  await page.getByRole('button', { name: 'Inject note now' }).click();
-  await expect.poll(async () => page.locator('mark.alert-highlighter-mark').count()).toBeGreaterThan(seeded);
+  // The demo is about highlighting existing text: no note-injection controls remain,
+  // and the guide asks for no page click (the scenario needs no interaction).
+  await expect(page.locator('.sig-controls')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Inject note now' })).toHaveCount(0);
+  await expect(page.locator('#demo-hud')).not.toContainText('Click anywhere on the page');
+  await expect(page.locator('#demo-hud')).not.toContainText('Inject note');
 });
 
 test('Tag Automation waits for cross-frame network idle, then saves a rule', async ({ page }) => {
@@ -430,4 +434,44 @@ test('Compliance level updater reload-recovery path stays observable and still c
   await expect(panel.locator('.close-title')).toContainText('window.close() called');
   // Default close still happens on the recovery path too.
   await expect.poll(() => popup.isClosed(), { timeout: 30000 }).toBe(true);
+});
+
+test('Case router shows an observable completion notice and launcher record', async ({ page, context }) => {
+  await page.goto('/demo/index.html');
+  const card = page.locator('div.card', { hasText: 'Case router' });
+  const [p] = await Promise.all([
+    context.waitForEvent('page'),
+    card.locator('a.launch').click(),
+  ]);
+  await expect(p).toHaveURL(/#\/case\/900123/, { timeout: 15000 });
+  // The auto-open is too fast to watch live, so the harness surfaces it: a plain
+  // result panel with a countdown, Keep open / Dismiss controls, and a HUD log.
+  const notice = p.locator('#demo-close-notice');
+  await expect(notice).toContainText('case opened automatically');
+  await expect(notice.locator('.close-result')).toContainText('Case router opened case 900123');
+  await expect(notice.locator('.close-count')).toContainText('dismisses in');
+  await expect(p.locator('#hud-log')).toContainText('Case router auto-opened case 900123');
+  await notice.getByRole('button', { name: 'Keep open' }).click();
+  await expect(notice.locator('.close-count')).toContainText('kept open');
+  // The launcher record arrives via the localStorage storage event (noopener tab).
+  await expect(page.locator('#last-run-router')).toContainText('Case router opened case 900123');
+  await p.close();
+});
+
+test('Auto-Open Reviews shows an observable completion notice and launcher record', async ({ page, context }) => {
+  await page.goto('/demo/index.html');
+  const card = page.locator('div.card', { hasText: 'Auto-Open Reviews' });
+  const [p] = await Promise.all([
+    context.waitForEvent('page'),
+    card.locator('a.launch').click(),
+  ]);
+  await expect(p).toHaveURL(/requirements/, { timeout: 30000 });
+  const notice = p.locator('#demo-close-notice');
+  await expect(notice).toContainText('review opened automatically');
+  await expect(notice.locator('.close-result')).toContainText('Auto-opened review');
+  await expect(p.locator('#hud-log')).toContainText('Auto-Open Reviews opened');
+  await notice.getByRole('button', { name: 'Keep open' }).click();
+  await expect(notice.locator('.close-count')).toContainText('kept open');
+  await expect(page.locator('#last-run-autoopen')).toContainText('Auto-opened review');
+  await p.close();
 });

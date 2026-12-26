@@ -273,36 +273,26 @@
         toast('Case opened for review');
       }
     };
-    ctrl.openReview = function (item) {
+    ctrl.openReview = function (item, $event) {
+      // Auto-Open Reviews clicks a review-item link (which carries item.ctx) with a
+      // synthetic, untrusted event. Surface that automatic open with the shared
+      // completion notice. Manual review clicks are trusted; the menu shortcuts
+      // pass only {tab} (no ctx), so neither triggers a notice.
+      var auto = item.ctx && (!$event || !$event.isTrusted || $event.detail === 0);
+      if (auto && window.__demoCompleted) {
+        window.__demoCompleted('Auto-opened review "' + item.ctx + '" → ' + item.tab + ' tab', {
+          title: 'Auto-Open Reviews — review opened automatically',
+          logMsg: 'Auto-Open Reviews opened "' + item.ctx + '".'
+        });
+      }
       location.hash = '#/compliance/profile/' + ctrl.profile.id + '/' + item.tab;
     };
     ctrl.paymentMethods = function () { toast('Payment methods panel opened'); };
 
-    /* ---------- risk signals: live async injection ---------- */
-    ctrl.autoInject = true;
-    var INJECTIONS = [
-      'Analyst note: ALIAS DETECTED on beneficial owner; COMPLIANCE QUESTIONNAIRE issued.',
-      'Analyst note: login pattern shows SUSPICIOUS ACTIVITY; account PENDING MANUAL REVIEW.',
-      'Analyst note: biometric VERIFIED NOT APPROVED; schedule PERIODIC REVIEW.'
-    ];
-    var injectCount = 0, injectPending = false;
-    function pushNote() {
-      ctrl.signalNotes.push({ t: now(), text: INJECTIONS[injectCount++] });
-      logActivity('Analyst note injected');
-    }
-    function scheduleInject() {
-      if (injectPending || injectCount >= INJECTIONS.length || !ctrl.autoInject) { return; }
-      injectPending = true;
-      $timeout(function () {
-        injectPending = false;
-        if (ctrl.autoInject && injectCount < INJECTIONS.length) { pushNote(); }
-        scheduleInject();
-      }, 4000);
-    }
-    $scope.$watch(function () { return ctrl.autoInject; }, function (v) { if (v) { scheduleInject(); } });
-    ctrl.injectNow = function () {
-      if (injectCount < INJECTIONS.length) { pushNote(); } else { toast('All analyst notes injected'); }
-    };
+    /* ---------- risk signals ---------- */
+    // The highlighter demonstrates flagging risk keywords already on the page (the
+    // briefing + the seeded analyst notes). There are no note-injection controls:
+    // this demo is about highlighting existing text, not about injecting new text.
     ctrl.copyText = function (text) {
       try {
         navigator.clipboard.writeText(text).then(
@@ -395,14 +385,14 @@
         'Edit and save profile fields; add or remove compliance rules (with undo).',
         'The rules modal is the Compliance Tag Automation target: Add rule, pick a reason, save.'], fixtures: [] },
       signals: { title: 'Risk signals', steps: [
-        'The highlighter scans text nodes with a TreeWalker and marks risk flags.',
-        'Analyst notes inject asynchronously — the debounced MutationObserver picks them up.',
+        'The highlighter scans text nodes with a TreeWalker and marks risk flags already on the page.',
+        'Whole-word matches only — the debounced MutationObserver uses \\b boundaries, so no substring false hits.',
         'Copy an international name below, press Alt+T, and paste to transliterate it to ASCII.'], fixtures: [] },
       autoopen: { title: 'Auto-Open Reviews', steps: [
         'On load, the first matching review item is opened automatically (you are routed to its tab).',
-        'A sessionStorage key records the opened customer ID.',
+        'A result panel (bottom left) shows which review opened, with a 7 s countdown; "Keep open" keeps it to inspect, "Dismiss" clears it. A sessionStorage key records the opened customer ID.',
         'Use the browser Back button to return to the overview: the item is NOT opened again (dedupe).',
-        'Reload the page — the key persists for the session, so still no duplicate click.'], fixtures: [] },
+        'The launcher keeps a plain "last run" record (review + timestamp). Reload — the key persists for the session, so still no duplicate click.'], fixtures: [] },
       levelupdater: { title: 'Compliance level updater', steps: [
         'This window was opened via window.open so window.close() is permitted.',
         'Status is Approved and tier is not Tier-3, so the script edits the tier to Tier-3, saves, and verifies the header text.',
@@ -413,10 +403,9 @@
         'About 2.5 s after load the action un-hides, the MutationObserver sees the sibling ng-if leave the DOM, and the userscript clicks the control once — no manual input.',
         'The control turns green and keeps a static “opened automatically” badge. The case review panel appears below with a synthetic customer header and review note.',
         'Exactly once per page load: the observer disconnects after the click, so Back/forward and revisiting this route do not click again. Reload to re-arm the demo.'], fixtures: [] },
-      highlighter: { title: 'Risk flag highlighter', steps: [
-        'The briefing and seeded notes are scanned ~1.5s after load and flagged.',
-        'Analyst notes inject every few seconds; the debounced observer highlights the new text.',
-        'Toggle auto-inject or press "Inject note now" to drive it manually.',
+      highlighter: { title: 'Risk flag highlighter', noClick: true, steps: [
+        'The briefing and seeded analyst notes are scanned ~1.5 s after load and flagged — no input needed.',
+        'The TreeWalker + debounced MutationObserver match whole words only (no substring false hits).',
         'Different flags use different colors (amber / green / red).'], fixtures: [] },
       transliterator: { title: 'ASCII Transliterator', steps: [
         'Copy one international name from the samples card (select it, then Ctrl+C).',
@@ -440,7 +429,7 @@
       var key = params.get('scenario') || TAB_SCENARIO[r.tab] || 'overview';
       var sc = SCENARIOS[key] || SCENARIOS[TAB_SCENARIO[r.tab]] || SCENARIOS.overview;
       if (window.__hudInit) {
-        window.__hudInit({ title: sc.title + '  [' + ctrl.scriptKeys + ']', steps: sc.steps, fixtures: sc.fixtures });
+        window.__hudInit({ title: sc.title + '  [' + ctrl.scriptKeys + ']', steps: sc.steps, fixtures: sc.fixtures, noClick: sc.noClick });
         // Re-entering the route rebuilds the HUD; keep the auto-open step ticked.
         if (r.tab === 'requirements' && ctrl.caseReview.opened && ctrl.caseReview.openedBy === 'auto' && window.__hudEmit) {
           window.__hudEmit({ kind: 'auto', key: 'case-open' });

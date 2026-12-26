@@ -1,10 +1,11 @@
 
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KYCScripts — live demo</title>
+<title>KYCScripts demo page</title>
 <style>
   :root{color-scheme:light;--bg:#f4f5f7;--surface:#fff;--line:#d8dce1;--soft:#e5e7eb;--text:#1c1e21;--muted:#697077;--accent:#2f6feb;}
   *{box-sizing:border-box}
@@ -29,7 +30,6 @@
 <body>
 <div class="wrap">
   <h1>KYCScripts — live demo</h1>
-  <p class="sub">Mock CRM + AngularJS portal + backoffice, synthetic data. Click <strong>Open</strong>, click the page once, then use the hotkey (or watch if "auto").</p>
   <div>
 
     <section><h2>Open &amp; route cases</h2><div class="grid">
@@ -62,10 +62,11 @@
       <div class="card"><h3>Automated Account Restriction</h3><span class="keys"><kbd>Alt</kbd>+<kbd>V</kbd></span><a class="launch" target="_blank" rel="noopener" href="crm/index.html?scripts=restriction#/customer/900127">Open</a></div>
     </div></section>
 
-    <section id="last-runs"><h2>Last run · self-closing scenarios</h2>
+    <section id="last-runs"><h2>Last run · automatic scenarios</h2>
       <div class="runline" id="last-run-levelupdater">Compliance level updater · no run recorded yet</div>
       <div class="runline" id="last-run-idredirect">ID extract &amp; redirect · no run recorded yet</div>
-      <p class="sub" style="margin:4px 0 0">Each window sends its result here before it closes. The record persists across launcher reloads.</p>
+      <div class="runline" id="last-run-router">Case router · no run recorded yet</div>
+      <div class="runline" id="last-run-autoopen">Auto-Open Reviews · no run recorded yet</div>
     </section>
 
   </div>
@@ -76,12 +77,13 @@ function openScenario(url, feats) {
 }
 </script>
 <script>
-// Completion records from the two self-closing scenarios. The closing window
-// posts a message to this opener AND writes localStorage (persistent fallback,
-// delivered via the storage event). Plain text lines: scenario · result · time.
+// Completion records from the automatic scenarios (self-closing + auto-completing).
+// Each window posts a message to this opener when it has one AND writes localStorage
+// (persistent fallback, delivered via the storage event — used by the noopener
+// Case router / Auto-Open tabs). Plain text lines: scenario · result · time.
 (function () {
   'use strict';
-  var NAMES = { levelupdater: 'Compliance level updater', idredirect: 'ID extract & redirect' };
+  var NAMES = { levelupdater: 'Compliance level updater', idredirect: 'ID extract & redirect', router: 'Case router', autoopen: 'Auto-Open Reviews' };
   var PREFIX = 'kyc_demo_last_run_';
   function read(key) {
     try { return JSON.parse(localStorage.getItem(PREFIX + key)); } catch (e) { return null; }

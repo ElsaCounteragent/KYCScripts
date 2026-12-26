@@ -53,14 +53,23 @@
      "Close now" closes immediately. The default still closes on its own.
      Installed at hud.js load time (before any userscript executes), so even the
      level updater's immediate close-on-reload recovery path is observable. */
-  var CLOSE_COUNTDOWN_S = 7;
+  /* Observable completion notices (shared by two kinds of scenario). The
+     self-closing scenarios (Compliance level updater, ID extract & redirect) call
+     window.close() the instant they succeed; the auto-completing scenarios (Case
+     router, Auto-Open Reviews) finish their action just as fast. The userscripts
+     stay untouched: the harness logs the completion, shows a plain result panel
+     with a visible countdown and "Keep open" / "Close now" (or "Dismiss") controls,
+     and sends a completion record to the launcher. For closing scenarios the
+     countdown ends in the ORIGINAL window.close(); for auto scenarios it simply
+     dismisses the notice (the window stays open). Installed at hud.js load time,
+     before any userscript executes, so even an immediate close-on-reload is seen. */
+  var NOTICE_COUNTDOWN_S = 7;
   var origClose = window.close;
-  var closeState = 'idle'; // idle -> pending -> kept | closing
-  var closeTimer = null, closePanel = null, closeCount = null;
+  var noticeState = 'idle'; // idle -> pending -> kept | done
+  var noticeTimer = null, noticePanel = null, noticeCount = null, noticeCfg = null;
 
-  function closeResultText() {
-    // Pages register the concrete outcome (string, or function read at close time).
-    var r = window.__demoCloseResult;
+  function resolveResult(r) {
+    // Pages register the concrete outcome (string, or function read at notice time).
     try { if (typeof r === 'function') r = r(); } catch (e) { r = null; }
     return r ? String(r) : 'The script completed its run on this page.';
   }
@@ -69,67 +78,104 @@
     var rec = { result: result, t: Date.now() };
     // Persistent fallback: survives launcher reloads, works without an opener.
     try { localStorage.setItem('kyc_demo_last_run_' + key, JSON.stringify(rec)); } catch (e) {}
-    // Immediate: the launcher tab is the opener of both self-closing windows.
+    // Immediate when an opener exists (the self-closing windows are opened by it).
     try {
       if (window.opener && !window.opener.closed) {
         window.opener.postMessage({ type: 'kyc-demo-complete', key: key, result: rec.result, t: rec.t }, location.origin);
       }
     } catch (e) {}
   }
+  function finishNotice() {
+    if (noticeState === 'done') return;
+    noticeState = 'done';
+    clearInterval(noticeTimer);
+    if (noticeCfg && noticeCfg.onFinish) noticeCfg.onFinish();
+  }
+  function startNotice(cfg) {
+    if (noticeState !== 'idle') return; // one observable completion per page load
+    noticeState = 'pending';
+    noticeCfg = cfg;
+    window.__hudLog(cfg.logMsg, 'log');
+    sendCompletionRecord(cfg.result);
+    if (cfg.beforePanel) cfg.beforePanel();
+    injectCss();
+    noticePanel = el('div'); noticePanel.id = 'demo-close-notice';
+    noticePanel.appendChild(el('div', 'close-title', cfg.title));
+    noticePanel.appendChild(el('div', 'close-result', cfg.result));
+    noticeCount = el('div', 'close-count', cfg.countPrefix + NOTICE_COUNTDOWN_S + ' s.');
+    noticePanel.appendChild(noticeCount);
+    var actions = el('div', 'close-actions');
+    var keep = el('button', 'hud-btn', 'Keep open');
+    keep.onclick = function () {
+      if (noticeState !== 'pending') return;
+      noticeState = 'kept';
+      clearInterval(noticeTimer);
+      noticeCount.textContent = cfg.keepText;
+      keep.disabled = true;
+      window.__hudLog(cfg.keepLog, 'log');
+    };
+    var act = el('button', 'hud-btn', cfg.actionLabel);
+    act.onclick = function () { finishNotice(); };
+    actions.appendChild(keep); actions.appendChild(act);
+    noticePanel.appendChild(actions);
+    document.body.appendChild(noticePanel);
+    var left = NOTICE_COUNTDOWN_S;
+    noticeTimer = setInterval(function () {
+      left -= 1;
+      if (left <= 0) { finishNotice(); return; }
+      if (noticeCount) noticeCount.textContent = cfg.countPrefix + left + ' s.';
+    }, 1000);
+  }
   function runOriginalClose() {
-    if (closeState === 'closing') return;
-    closeState = 'closing';
-    clearInterval(closeTimer);
-    if (closeCount) closeCount.textContent = 'Closing now.';
+    if (noticeCount) noticeCount.textContent = 'Closing now.';
     window.__hudLog('Window closing (original window.close).', 'log');
     origClose.call(window);
     // Reached only if the browser refused the close (no window.open opener).
     setTimeout(function () {
-      if (closeCount) closeCount.textContent =
+      if (noticeCount) noticeCount.textContent =
         'window.close() was ignored by the browser — this window was not opened via window.open, so it stays open.';
     }, 400);
   }
-  function buildClosePanel(result) {
-    if (closePanel) return;
-    injectCss();
-    closePanel = el('div'); closePanel.id = 'demo-close-notice';
-    closePanel.appendChild(el('div', 'close-title', 'Script finished — window.close() called'));
-    closePanel.appendChild(el('div', 'close-result', result));
-    closeCount = el('div', 'close-count', 'This window closes in ' + CLOSE_COUNTDOWN_S + ' s.');
-    closePanel.appendChild(closeCount);
-    var actions = el('div', 'close-actions');
-    var keep = el('button', 'hud-btn', 'Keep open');
-    keep.onclick = function () {
-      if (closeState !== 'pending') return;
-      closeState = 'kept';
-      clearInterval(closeTimer);
-      closeCount.textContent = 'Close cancelled — this window stays open for inspection.';
-      keep.disabled = true;
-      window.__hudLog('Close cancelled — window kept open for inspection.', 'log');
-    };
-    var now = el('button', 'hud-btn', 'Close now');
-    now.onclick = function () { runOriginalClose(); };
-    actions.appendChild(keep); actions.appendChild(now);
-    closePanel.appendChild(actions);
-    document.body.appendChild(closePanel);
-  }
   window.close = function () {
-    if (closeState !== 'idle') return; // exactly one observable close per page load
-    closeState = 'pending';
-    var result = closeResultText();
-    window.__hudLog('window.close() called by the script — closing in ' + CLOSE_COUNTDOWN_S + ' s. Result: ' + result, 'log');
-    sendCompletionRecord(result);
-    // The level updater guards its about:blank fallback with `if (!window.closed)`.
-    // `closed` is configurable on Window: shadow it so that fallback defers to the
-    // harness while the close is pending. The script itself is not modified.
-    try { Object.defineProperty(window, 'closed', { value: true, configurable: true, writable: true }); } catch (e) {}
-    buildClosePanel(result);
-    var left = CLOSE_COUNTDOWN_S;
-    closeTimer = setInterval(function () {
-      left -= 1;
-      if (left <= 0) { runOriginalClose(); return; }
-      if (closeCount) closeCount.textContent = 'This window closes in ' + left + ' s.';
-    }, 1000);
+    if (noticeState !== 'idle') return;
+    var result = resolveResult(window.__demoCloseResult);
+    startNotice({
+      title: 'Script finished — window.close() called',
+      result: result,
+      countPrefix: 'This window closes in ',
+      keepText: 'Close cancelled — this window stays open for inspection.',
+      keepLog: 'Close cancelled — window kept open for inspection.',
+      actionLabel: 'Close now',
+      logMsg: 'window.close() called by the script — closing in ' + NOTICE_COUNTDOWN_S + ' s. Result: ' + result,
+      beforePanel: function () {
+        // The level updater guards its about:blank fallback with `if (!window.closed)`.
+        // `closed` is configurable on Window: shadow it so that fallback defers to the
+        // harness while the close is pending. The script itself is not modified.
+        try { Object.defineProperty(window, 'closed', { value: true, configurable: true, writable: true }); } catch (e) {}
+      },
+      onFinish: runOriginalClose
+    });
+  };
+  // Auto-completing scenarios (Case router, Auto-Open Reviews) call this when their
+  // action completes. Same observable panel + countdown + launcher record; the
+  // countdown dismisses the notice — these scenarios do not close their window.
+  window.__demoCompleted = function (result, opts) {
+    if (noticeState !== 'idle') return;
+    opts = opts || {};
+    var r = resolveResult(result);
+    startNotice({
+      title: opts.title || 'Script finished — action completed automatically',
+      result: r,
+      countPrefix: 'This notice dismisses in ',
+      keepText: 'Notice kept open for inspection.',
+      keepLog: 'Completion notice kept open for inspection.',
+      actionLabel: 'Dismiss',
+      logMsg: (opts.logMsg || 'Automatic action completed.') + ' Result: ' + r,
+      onFinish: function () {
+        if (noticePanel) { noticePanel.remove(); noticePanel = null; noticeCount = null; }
+        window.__hudLog('Completion notice dismissed.', 'log');
+      }
+    });
   };
   // Log script-driven window.open calls (the ID redirect's portal hop) to the HUD.
   var origOpen = window.open;
@@ -167,7 +213,7 @@
     'Auto-Open Reviews': [null, null, B, null],
     'Compliance level updater': [null, null, null, null],
     'Element Auto-Clicker': [null, null, AUTO('case-open'), null],
-    'Risk flag highlighter': [null, null, S('.sig-controls'), null],
+    'Risk flag highlighter': [null, null, null],
     'ASCII Transliterator': [S('.sample-row'), K('Alt+T'), P, CL],
     'Compliance Tag Automation': [K('Alt+C'), null, null, null, null],
     'ID extract & redirect': [null, null, null]
@@ -309,9 +355,12 @@
     body.appendChild(el('div', 'hud-sub', 'How to test this scenario'));
 
     var srcSteps = scenario.steps || [];
-    var texts = ['Click anywhere on the page once so hotkeys and clipboard access work.'].concat(srcSteps);
+    // Purely automatic scenarios (e.g. the highlighter) need no page interaction,
+    // so they set noClick to suppress the generic "click the page" first step.
+    var needsClick = !scenario.noClick;
+    var texts = (needsClick ? ['Click anywhere on the page once so hotkeys and clipboard access work.'] : []).concat(srcSteps);
     var map = CHECKS[title] || [];
-    checks = [CLICK];
+    checks = needsClick ? [CLICK] : [];
     for (var i = 0; i < srcSteps.length; i++) checks.push(map[i] || null);
     done = []; lis = []; actionable = 0;
     var list = el('ol', 'hud-steps');

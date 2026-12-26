@@ -149,9 +149,9 @@
   var SCENARIOS = {
     router: { title: 'Case router', steps: [
       'Stay on the queue. Within about a second the script opens the first "Open profile" link for you.',
-      'The link it clicked is marked in the page so it will not be clicked twice.',
-      'Press the browser Back button. The script skips the link it already used and opens the next fresh one.',
-      'New cases appear every few seconds and are picked up automatically.'
+      'A result panel (bottom left) shows which case was opened, with a 7 s countdown; "Keep open" keeps it to inspect, "Dismiss" clears it. The HUD logs the auto-open.',
+      'Press the browser Back button. The script skips the link it already used (marked in the page) and opens the next fresh one.',
+      'The launcher keeps a plain "last run" record (case + timestamp). New cases arrive every few seconds and are picked up automatically.'
     ], fixtures: [] },
     macro01: { title: 'Verified Paste Loop & Save Slam', steps: [
       'Click the page once, then press Alt+V to start.',
@@ -229,6 +229,18 @@
       app.appendChild(buildCase(m[1], true));
     } else if ((m = h.match(/^#\/case\/(\d+)/))) {
       app.appendChild(buildCase(m[1], false));
+      // Case router: the userscript tags the link it clicked with
+      // data-automation-clicked. If this case was reached through such a link, the
+      // navigation was automatic — surface it with the shared completion notice.
+      if (scenarioKeys === 'router' && queueNode) {
+        var auto = queueNode.querySelector('a.open-link[data-automation-clicked][href="#/case/' + m[1] + '"]');
+        if (auto && window.__demoCompleted) {
+          window.__demoCompleted('Case router opened case ' + m[1] + ' from the queue', {
+            title: 'Case router — case opened automatically',
+            logMsg: 'Case router auto-opened case ' + m[1] + '.'
+          });
+        }
+      }
     } else if ((m = h.match(/^#\/customer\/(\d+)/))) {
       var node = document.createElement('div');
       window.MockRestriction.build(node, m[1]);

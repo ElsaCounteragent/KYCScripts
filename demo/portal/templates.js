@@ -233,7 +233,7 @@ angular.module('portalApp').run(['$templateCache', function ($templateCache) {
     <div class="card-title">Open review items</div>
     <div class="details" ng-repeat="item in ctrl.reviewItems">
       <h3 class="section-header">{{item.ctx}}</h3>
-      <a ng-click="ctrl.openReview(item)">Open review</a>
+      <a ng-click="ctrl.openReview(item, $event)">Open review</a>
     </div>
   </div>
   <div class="card">
@@ -272,10 +272,6 @@ angular.module('portalApp').run(['$templateCache', function ($templateCache) {
     </div>
     <div class="card">
       <div class="card-title">Analyst notes</div>
-      <div class="sig-controls" ng-if="(ctrl.scriptKeys || '').indexOf('highlighter') !== -1">
-        <label><input type="checkbox" ng-model="ctrl.autoInject"> Auto-inject</label>
-        <button class="btn sm" ng-click="ctrl.injectNow()">Inject note now</button>
-      </div>
       <div class="signal-note" ng-repeat="n in ctrl.signalNotes"><time>{{n.t}}</time><span>{{n.text}}</span></div>
     </div>
   </div>

@@ -1,4 +1,5 @@
 
+
 /* Legacy portal layout. Tokens + shared primitives: ../base.css */
 svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .boot-overlay{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center}
@@ -123,8 +124,6 @@ mat-option:hover{background:var(--soft)}
 .sample-row{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:7px 0}
 .sample-row:last-child{border-bottom:0}
 .sample-row .grow{flex:1;font-family:ui-monospace,Consolas,monospace;font-size:12px}
-.sig-controls{display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
-.sig-controls label{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--muted)}
 .net{font-size:12px;color:var(--muted)}
 .net b{font-family:ui-monospace,Consolas,monospace;color:var(--text)}
 .general-panel iframe{width:100%;height:160px}
